@@ -28,7 +28,8 @@ export interface PhoneFieldProperties
   /**
    * The country at first (its ISO 3166-1 alpha-2 code), when the value doesn't say, over any guess. Without it, the
    * country is guessed: the first of the browser's languages naming a region (`en-GB`), else the region of `locale`
-   * (or of the page's language, `pt-PT`); else `fallbackCountry`; else none, and the person picks one.
+   * (or of the page's language; a bare one takes its usual region: `pt` is `pt-PT`, `en` is `en-US`); else
+   * `fallbackCountry`; else none, and the person picks one.
    */
   defaultCountry?: FlagCountry;
   /**
@@ -38,7 +39,7 @@ export interface PhoneFieldProperties
   fallbackCountry?: FlagCountry;
   /** The countries to choose from (every one with a calling code by default); listed by name either way. */
   countries?: readonly FlagCountry[];
-  /** The language the countries are named in (`pt-PT`): the page's (`<html lang>`) by default. */
+  /** The language the countries are named in (`pt-PT`): the page's (`<html lang>`) by default; a bare `pt` is `pt-PT`, `en` `en-US`. */
   locale?: string;
   /** With a name, the number goes in E.164 in a hidden field for forms. */
   name?: string;

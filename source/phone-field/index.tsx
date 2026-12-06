@@ -27,6 +27,7 @@ import {
   readPhoneNumber,
 } from "@sharadox/sharadox-design-web-library/phone-number";
 import type { PhoneFieldProperties } from "@sharadox/sharadox-design-web-library/phone-field/type";
+import { regionalTag } from "@sharadox/internationalization-web-library/language-tag";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
 import styles from "./index.module.scss";
@@ -48,7 +49,7 @@ function readable(locale: string): Intl.Locale {
   }
 }
 
-/** The country a language tag names (`pt-PT`, `en-GB`); none for a language alone (`pt`) or one it can't read. */
+/** The country a language tag names (`pt-PT`, `en-GB`); none for a language alone (`fr`) or one it can't read. */
 function regionOf(language: string): FlagCountry | undefined {
   const region = readable(language).region;
   return region !== undefined && region in DIAL_CODES ? (region as FlagCountry) : undefined;
@@ -67,7 +68,8 @@ const numberOf = (country: FlagCountry | undefined, text: string) =>
  * international number typed, pasted or filled in by the browser (`+44 7911…`, `0044…`) picks its country and keeps
  * the national number. The value is E.164 (`+351912345678`), with its parts (`onChange(value, parts)`), and goes in a
  * hidden field named `name`. The country at first is guessed: the first of the browser's languages naming a region
- * (`en-GB`), else the region of `locale` or the page's language (`pt-PT`; a language alone names none); else
+ * (`en-GB`), else the region of `locale` or the page's language (a bare one takes its usual region first: `pt` is
+ * `pt-PT`, `en` is `en-US`, also for the countries' names; a language without one names none); else
  * `fallbackCountry` (a local company's own); else none (a phone where the flag goes, no code, the value `""` until a
  * country is picked or a full international number typed). `defaultCountry` forces one. Its `rules` check the E.164
  * value (see `Field`). No formatting library: a compact table of calling codes (`phone-number`).
@@ -117,10 +119,13 @@ export function PhoneField(properties: PhoneFieldProperties) {
   const { aria, rest: base } = splitAria(given);
   const page = useSyncExternalStore(unsubscribed, pageLanguage, serverLanguage);
   const browser = useSyncExternalStore(unsubscribed, browserLanguages, serverLanguage);
-  const locale = readable(givenLocale || page || browser.split(",")[0] || "en");
+  // The locale given, or the page's, with its usual region when it is a bare language (pt is pt-PT, en is en-US).
+  const own = givenLocale || page;
+  const regional = own && regionalTag(own);
+  const locale = readable(regional || browser.split(",")[0] || "en");
   const tag = locale.toString();
   // The country guessed: the first of the browser's languages naming one, else the locale's (given, or the page's).
-  const guessed = [...browser.split(","), givenLocale ?? page].map(regionOf).find(Boolean);
+  const guessed = [...browser.split(","), regional].map(regionOf).find(Boolean);
   const read = (number: string | undefined, preferred?: FlagCountry) => {
     const found = readPhoneNumber(number ?? "", preferred);
     return { country: found?.country ?? preferred, text: found?.nationalNumber ?? "" };

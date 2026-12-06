@@ -157,10 +157,22 @@ test("the country at first: the browser's region, else the region of the locale 
   render(<PhoneField label="Phone" fallbackCountry="ES" />);
   expect(countryButton().getAttribute("aria-label")).toBe("Country: Österreich (+43)");
   cleanup();
-  // A language alone says no country: the fallback a local company passes.
+  // A bare language takes its usual region before Intl (pt is pt-PT, en is en-US): Portugal before the fallback, and
+  // countries named the European Portuguese way.
   document.documentElement.lang = "pt";
-  render(<PhoneField label="Telefone" fallbackCountry="PT" />);
+  render(<PhoneField label="Telefone" fallbackCountry="ES" />);
   expect(countryButton().getAttribute("aria-label")).toBe("Country: Portugal (+351)");
+  cleanup();
+  render(<PhoneField label="Telefone" defaultCountry="IR" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: Irão (+98)");
+  cleanup();
+  render(<PhoneField label="Phone" locale="en" fallbackCountry="ES" />);
+  expect(countryButton().getAttribute("aria-label")).toBe("Country: United States (+1)");
+  cleanup();
+  // A language without a usual region says no country: the fallback a local company passes.
+  document.documentElement.lang = "xx";
+  render(<PhoneField label="Phone" fallbackCountry="ES" />);
+  expect(countryButton().getAttribute("aria-label")).toMatch(/\(\+34\)$/);
   cleanup();
   // No page language: the countries are named in the browser's first language.
   document.documentElement.lang = "";
@@ -175,7 +187,7 @@ test("the country at first: the browser's region, else the region of the locale 
 
 test("without a guess or a fallback, no country: the person picks one, or types a full international number", () => {
   browserLanguages(["fr"]);
-  document.documentElement.lang = "pt";
+  document.documentElement.lang = "";
   const change = vi.fn();
   render(<PhoneField label="Phone" name="phone" countryLabel="Country" onChange={change} />);
   const button = screen.getByRole("button", { name: "Country" });
@@ -199,7 +211,7 @@ test("without a guess or a fallback, no country: the person picks one, or types 
   render(<PhoneField label="Phone" name="phone" />);
   fireEvent.change(screen.getByRole("textbox", { name: "Phone" }), { target: { value: "+44 7911 123456" } });
   expect(screen.getByRole("button", { name: /^Country: / }).getAttribute("aria-label")).toBe(
-    "Country: Reino Unido (+44)",
+    "Country: Royaume-Uni (+44)",
   );
   expect(hidden("phone").value).toBe("+447911123456");
   cleanup();
