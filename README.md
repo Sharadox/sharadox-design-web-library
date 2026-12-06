@@ -1038,5 +1038,4 @@ of your own, like Progress's. In SVG, bars grow in, lines draw in and pies turn 
 
 ## License
 
-Licença Sharadox de Código Aberto, versão 0.1.0. See [português](LICENCA.md) (the binding text) and the
-[English translation](LICENSE.md).
+The source can be read and verified, but it is **not open source**: Licença Sharadox de Código Verificável (Sharadox Verifiable Source License), versão 0.2.0. See [LICENSE.md](LICENSE.md): the [Portuguese text](source/license/portuguese.md) is the binding one, the [English translation](source/license/english.md) is for convenience. The Sharadox name, brand and design are reserved.
