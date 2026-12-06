@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/sharadox-design-web-library",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Sharadox's design system: accessible React components, styled from a single source of truth, open source and free for any website to use or adapt.",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",
@@ -65,6 +65,7 @@
   },
   "dependencies": {
     "@sharadox/icon-web-library": "0.9.0-development.61",
+    "@sharadox/internationalization-web-library": "0.5.0-development.54",
     "@sharadox/menu-web-library": "^0.1.3",
     "@sharadox/pointer-web-library": "0.5.0-development.39",
     "@sharadox/style-web-library": "^0.3.1",

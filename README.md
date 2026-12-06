@@ -641,7 +641,8 @@ leaving close it. A full international number typed, pasted or filled in (`+44 7
 The value is E.164 (`+351912345678`, a trunk zero dropped where it isn't dialled), given with its parts
 (`onChange(value, { country, dialCode, nationalNumber })`) and in a hidden input named `name`. The country at first is
 guessed: the first of the browser's languages naming a region (`en-GB`), else the region of `locale` or the page's
-language (`pt-PT`); a language alone (`pt`) names none. Without a guess (on the server too), `fallbackCountry` (a local
+language (a bare one takes its usual region: `pt` is `pt-PT`, `en` is `en-US`, also for the countries' names); a
+language without one names none. Without a guess (on the server too), `fallbackCountry` (a local
 company's own, `"PT"`), else none: the button shows a phone and no code, the value is `""` until a country is picked or
 a full international number typed, and `country` is `undefined` in its parts. `defaultCountry` forces one over any
 guess. No phone library: `…/phone-number` is a compact
