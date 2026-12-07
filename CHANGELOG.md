@@ -1,10 +1,28 @@
 # Changelog
 
+What changed in each version of `@sharadox/sharadox-design-web-library`, newest first.
+
 ## 0.3.0
 
 Actions are named by their verb: the export path `@sharadox/sharadox-design-web-library/chart-tessellation` is now
 `…/chart-tessellate` (`fillTriangles`, `strokeTriangles`, `segmentTriangles` and `shapeOutline` keep their names).
 Scripts: `documentation:build`; CI job `prerelease-delete`.
+
+## 0.2.1
+
+- The first 34 earlier changes (see the git history), then:
+- Charts: a drawing-independent engine (model, SVG and WebGL renderers, shared interaction and accessibility) (#37)
+- Changelog: batch 22 (#38)
+- Charts at scale: shared WebGL context, lean SVG, lazy table, thinned axis words, palette lead (#39)
+- Sizes by height: 16, 24, 32 and 48; tags one size down, 16 without their outline (#40)
+- Charts, range, image, form, scroll lock and scrollbar corners (#41)
+- Scroll lock: keep the gutter only where the scrollbar takes room (#42)
+- Changelog: sizes by height and batch 23 (#43)
+- Rename to sharadox-design-web-library (#44)
+- License hub layout; AGENTS.md (#48)
+- The tool's path in the flat workspace (#49)
+- License names, client copyright and the tool's sibling path (#50)
+- PhoneField: a bare page language takes its region (pt-PT, en-US) before Intl (#51)
 
 ## 0.2.0
 
