@@ -1,6 +1,6 @@
 {
   "name": "@sharadox/sharadox-design-web-library",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Sharadox's design system: accessible React components, styled from a single source of truth, open source and free for any website to use or adapt.",
   "private": false,
   "license": "SEE LICENSE IN LICENSE.md",

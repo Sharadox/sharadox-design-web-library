@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+Actions are named by their verb: the export path `@sharadox/sharadox-design-web-library/chart-tessellation` is now
+`…/chart-tessellate` (`fillTriangles`, `strokeTriangles`, `segmentTriangles` and `shapeOutline` keep their names).
+Scripts: `documentation:build`; CI job `prerelease-delete`.
+
 ## 0.2.0
 
 - The library is now `@sharadox/sharadox-design-web-library`, Sharadox's own design system (was

@@ -3,7 +3,7 @@ import {
   segmentTriangles,
   shapeOutline,
   strokeTriangles,
-} from "@sharadox/sharadox-design-web-library/chart-tessellation";
+} from "@sharadox/sharadox-design-web-library/chart-tessellate";
 import type {
   ChartWebGlMode,
   ChartWebGlPaint,
