@@ -231,7 +231,7 @@ test("a name of its own wins over its trigger's", () => {
 test("it builds on Box: every base property reaches its panel and wins over its defaults", () => {
   buildsOnBox(
     (base) => draw({ defaultOpen: true, ...base }),
-    () => document.querySelector("[popover]")!,
+    () => document.querySelector("[popover][role=dialog]")!,
     {
       floating: true,
     },
@@ -371,4 +371,16 @@ test("its buttons line their words up at their start, as in every dropdown; one'
   expect([done.getAttribute("data-justify"), done.getAttribute("data-text-align")]).toEqual(["center", "center"]);
   // Its trigger, outside the panel, keeps its own.
   expect(screen.getByRole("button", { name: "Share" }).getAttribute("data-justify")).not.toBe("start");
+});
+
+test("a pointer aims from its panel at its trigger, by default: in the same anchor, right before the panel", () => {
+  render(draw());
+  fireEvent.click(trigger());
+  const pointer = document.querySelector("[data-floating-pointer]")!;
+  expect(pointer.nextElementSibling).toBe(panel());
+  expect(pointer.parentElement!.contains(trigger())).toBe(true);
+  cleanup();
+  render(draw({ pointer: false }));
+  fireEvent.click(trigger());
+  expect(document.querySelector("[data-floating-pointer]")).toBeNull();
 });

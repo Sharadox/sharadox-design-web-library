@@ -65,12 +65,35 @@ test("a dropdown holding none of the page shown isn't marked", () => {
   expect(within(nav()).getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
 });
 
-test("vertical: a list, each dropdown a group named by its label holding its pages", () => {
-  render(<GlobalNavigation label="Main" items={ITEMS} orientation="vertical" path="/en/license" />);
+test('vertical (a phone\'s menu): full-width rows as in a local navigation, each dropdown a ">" submenu with a back button', () => {
+  render(
+    <GlobalNavigation
+      label="Main"
+      items={ITEMS}
+      orientation="vertical"
+      path="/en/license"
+      backLabel="Return to {name}"
+    />,
+  );
   expect(nav().getAttribute("data-orientation")).toBe("vertical");
-  const group = within(nav()).getByRole("group", { name: "Legal" });
-  expect(within(group).getByRole("link", { name: "License" }).getAttribute("aria-current")).toBe("page");
-  expect(within(nav()).queryByRole("button")).toBeNull();
+  // Never a group indented under its label: the page shown's dropdown is open, its back button first.
+  expect(within(nav()).queryByRole("group")).toBeNull();
+  const license = within(nav()).getByRole("link", { name: "License" });
+  expect(license.getAttribute("aria-current")).toBe("page");
+  expect(license.getAttribute("data-variant")).toBe("transparent");
+  expect(license.getAttribute("data-size")).toBe("32");
+  fireEvent.click(within(nav()).getByRole("button", { name: "Return to Main" }));
+  // Back on the first menu: its pages, the dropdown a row ending with a ">", marked as it holds the page shown.
+  const legal = within(nav()).getByRole("button", { name: "Legal" });
+  expect(legal.querySelector('[data-section="suffix"] svg')).toBeTruthy();
+  expect(legal.getAttribute("data-state")).toBe("active");
+  // A child page marks its parent, as in the row (Home only its own).
+  render(<GlobalNavigation label="Other" items={ITEMS} orientation="vertical" path="/en/portfolio/a" />);
+  const other = screen.getByRole("navigation", { name: "Other" });
+  expect(within(other).getByRole("link", { name: "Portfolio" }).getAttribute("aria-current")).toBe("page");
+  expect(within(other).getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false);
+  fireEvent.click(within(other).getByRole("button", { name: "Legal" }));
+  expect(within(other).getByRole("button", { name: "Back to Other" })).toBeTruthy();
 });
 
 test("a dropdown's chevron sits with its words in its button's one part, 8 apart, not in a suffix", () => {

@@ -1,12 +1,16 @@
 @use "bar-surface";
 @use "scrolling-box";
 
-// Sticky below the site's bar (its inset, or its height, 64 by default), 16 under it, glassed like the bar: plain
-// classes, to beat the box's own (zero-weight) position.
+// Sticky 16 below the application's header, following it as it hides and shows (`--application-header-offset`; else
+// the old bar's inset, or its height, 64 by default), glassed like the bar: plain classes, to beat the box's own
+// (zero-weight) position.
 .menu {
   position: sticky;
   @include bar-surface.glass;
-  inset-block-start: calc(var(--bar-inset-block-start, var(--bar-height, 64px)) + var(--scale-16));
+  inset-block-start: calc(
+    var(--application-header-offset, var(--bar-inset-block-start, var(--bar-height, 64px))) + var(--scale-16)
+  );
+  transition: inset-block-start var(--duration) var(--easing);
   align-self: start;
   max-inline-size: 100%;
   z-index: 1;

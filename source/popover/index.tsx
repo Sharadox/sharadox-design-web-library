@@ -13,6 +13,7 @@ import {
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties } from "@sharadox/sharadox-design-web-library/box";
 import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
+import { FloatingPointer } from "@sharadox/sharadox-design-web-library/floating-pointer";
 import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
 import { focusableElements } from "@sharadox/sharadox-design-web-library/focusable";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
@@ -25,8 +26,10 @@ import styles from "./index.module.scss";
  * ancestor that scrolls or clips can cut it, anywhere around its trigger (`horizontal`, `vertical`; below and centered
  * on it by default, 8 away, or the gap the piece around it sets with `--floating-gap`: a header's 16), flipping to the
  * other side when there is no room, and moved only as far as needed to stay 16 from the screen's edges. Its buttons
- * line their words up at their start, as in every dropdown (`ButtonDefault`; one's own alignment wins). The base other floating panels
- * build on.
+ * line their words up at their start, as in every dropdown (`ButtonDefault`; one's own alignment wins). A pointer
+ * (`FloatingPointer`: a small triangle in its line color, its tip in the corner style) aims from it at its trigger, in
+ * the gap between them, even where it was moved to stay on the screen (`pointer={false}` leaves it out). The base
+ * other floating panels build on.
  *
  * A press on its trigger opens it (or closes it); it can also be `open` by the caller's decision (`onOpenChange` asks
  * for each change). Opening moves the focus in: to what is marked `data-autofocus`, else the first thing the keyboard
@@ -58,6 +61,7 @@ export function Popover({
   modal = false,
   horizontal = "center",
   vertical = "end",
+  pointer = true,
   ...base
 }: PopoverProperties) {
   // Its buttons line their words up at their start, over the defaults of the piece around it.
@@ -164,6 +168,7 @@ export function Popover({
       }}
     >
       {shownTrigger}
+      {present && pointer && <FloatingPointer panel={panel} leaving={leaving} />}
       {present && (
         <Box
           color="index"

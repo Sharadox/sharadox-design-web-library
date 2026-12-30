@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { Indicator, indicatorText } from "@sharadox/sharadox-design-web-library/indicator";
 import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
@@ -41,13 +41,30 @@ test("a count shows as it is, up to its maximum (99 by default), then the maximu
   expect(find(container).hasAttribute("data-dot")).toBe(false);
   rerender(<Indicator count={12} maximum={9} />);
   expect(find(container).textContent).toBe("9+");
-  // A count of none hides it, unless asked to show it.
+  // A count of none hides it, unless asked to show it: it leaves the way it came (its pop-in reversed), its last count
+  // still drawn, then goes.
   rerender(<Indicator count={0} />);
+  expect(find(container).hasAttribute("data-leaving")).toBe(true);
+  expect(find(container).textContent).toBe("9+");
+  fireEvent.animationEnd(find(container));
   expect(find(container)).toBeNull();
   rerender(<Indicator count={0} showZero />);
   expect(find(container).textContent).toBe("0");
   expect(find(container).hasAttribute("show-zero")).toBe(false);
   expect(find(container).hasAttribute("showZero")).toBe(false);
+});
+
+test("drawn with a count of none at first, there is nothing to leave; a count coming back pops in again", () => {
+  const { container, rerender } = render(<Indicator count={0} color="error" />);
+  expect(find(container)).toBeNull();
+  rerender(<Indicator count={2} color="error" />);
+  expect(find(container).hasAttribute("data-leaving")).toBe(false);
+  rerender(<Indicator count={0} color="error" />);
+  // Coming back while it leaves, it stays.
+  rerender(<Indicator count={1} color="error" />);
+  expect(find(container).hasAttribute("data-leaving")).toBe(false);
+  expect(find(container).textContent).toBe("1");
+  expect(find(container).getAttribute("data-color")).toBe("error");
 });
 
 test("any short content instead of a count", () => {

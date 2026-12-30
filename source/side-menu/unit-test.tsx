@@ -308,3 +308,10 @@ test("opaque transparency, on by default while it floats, turns off when passed 
   render(<SideMenu label="On This Page" items={ITEMS} opaqueTransparency={false} />);
   expect(screen.getByRole("navigation").hasAttribute("data-opaque-transparency")).toBe(false);
 });
+
+test("its style: sticky 16 under the application's header, following it as it hides and shows (else the old bar's)", () => {
+  const sheet = compiledStyle("side-menu");
+  expect(sheet).toMatch(
+    /\.menu \{[^}]*inset-block-start: calc\(var\(--application-header-offset, var\(--bar-inset-block-start, var\(--bar-height, 64px\)\)\) \+ var\(--scale-16\)\);[^}]*transition: inset-block-start var\(--duration\) var\(--easing\);/,
+  );
+});

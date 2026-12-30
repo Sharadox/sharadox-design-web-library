@@ -9,6 +9,7 @@ import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-des
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import { Separator } from "@sharadox/sharadox-design-web-library/separator";
 import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import { FloatingPointer } from "@sharadox/sharadox-design-web-library/floating-pointer";
 import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 import type { MenuEntry, MenuProperties } from "@sharadox/sharadox-design-web-library/menu/type";
 import styles from "./index.module.scss";
@@ -35,6 +36,8 @@ interface Shared {
   separator: PartProperties | undefined;
   link: MenuProperties["link"];
   placement: TopLayerPlacement;
+  /** Whether the menu (not a submenu) has its pointer. */
+  pointer: boolean;
   closeAll: (returnFocus: boolean) => void;
 }
 
@@ -208,36 +211,39 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
     });
 
   return (
-    <Box
-      as="ul"
-      color="index"
-      size={32}
-      state="active"
-      direction="top-to-bottom"
-      align="stretch"
-      padding={4}
-      gap={4}
-      opaqueTransparency
-      {...ownProperties(shared.panel, {
-        id,
-        role: "menu",
-        popover: "manual",
-        "aria-labelledby": labelledBy,
-        ...(leaving && { "data-leaving": "" }),
-        onAnimationEnd,
-        className: classNames(styles.panel, depth > 0 && styles.submenu, shared.panel.className),
-      })}
-      // A background color passed tints it, unless it is filled: then it fills in its own color.
-      backgroundColor={floatingBackgroundColor(shared.panel)}
-      // The caller's key handler first, then the menu's, unless the caller prevented the key's default.
-      onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
-        (shared.panel.onKeyDown as ((event: KeyboardEvent<HTMLElement>) => void) | undefined)?.(event);
-        if (!event.defaultPrevented) keyDown(event);
-      }}
-      ref={panel}
-    >
-      {draw(entries, "")}
-    </Box>
+    <>
+      {depth === 0 && shared.pointer && <FloatingPointer panel={panel} leaving={leaving} />}
+      <Box
+        as="ul"
+        color="index"
+        size={32}
+        state="active"
+        direction="top-to-bottom"
+        align="stretch"
+        padding={4}
+        gap={4}
+        opaqueTransparency
+        {...ownProperties(shared.panel, {
+          id,
+          role: "menu",
+          popover: "manual",
+          "aria-labelledby": labelledBy,
+          ...(leaving && { "data-leaving": "" }),
+          onAnimationEnd,
+          className: classNames(styles.panel, depth > 0 && styles.submenu, shared.panel.className),
+        })}
+        // A background color passed tints it, unless it is filled: then it fills in its own color.
+        backgroundColor={floatingBackgroundColor(shared.panel)}
+        // The caller's key handler first, then the menu's, unless the caller prevented the key's default.
+        onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
+          (shared.panel.onKeyDown as ((event: KeyboardEvent<HTMLElement>) => void) | undefined)?.(event);
+          if (!event.defaultPrevented) keyDown(event);
+        }}
+        ref={panel}
+      >
+        {draw(entries, "")}
+      </Box>
+    </>
   );
 }
 
@@ -246,8 +252,10 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
  * groups, checkable items (`menuitemcheckbox`, active and checked while on), disabled items (reached, doing nothing),
  * destructive ones (in the error color) and submenus, each with an optional icon. The menu floats in the browser's top
  * layer, anywhere around its button (`horizontal`, `vertical`; below and centered on it by default, 8 away, or the
- * gap the piece around it sets with `--floating-gap`), flipping where there is no room, 16 from the screen's edges; a submenu beside its item, toward the end, its item ending in a chevron toward the
- * end (`chevron-end`, following the reading direction).
+ * gap the piece around it sets with `--floating-gap`), flipping where there is no room, 16 from the screen's edges,
+ * a pointer aiming from it at its button (`FloatingPointer`; `pointer={false}` leaves it out); a submenu beside its
+ * item, toward the end, without a pointer, its item ending in a chevron toward the end (`chevron-end`, following the
+ * reading direction).
  *
  * The keyboard: Enter, Space or the down arrow on the button open it on its first item, the up arrow on its last; in
  * it, the arrows move (wrapping), Home and End jump, letters go to the next item starting with them, Enter and Space
@@ -269,6 +277,7 @@ export function Menu(properties: MenuProperties) {
     items,
     horizontal = "center",
     vertical = "end",
+    pointer = true,
     onOpenChange,
     link,
     panel,
@@ -310,6 +319,7 @@ export function Menu(properties: MenuProperties) {
     separator,
     link,
     placement: { horizontal, vertical },
+    pointer,
     closeAll,
   };
   return (

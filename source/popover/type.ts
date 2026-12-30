@@ -52,4 +52,6 @@ export interface PopoverProperties extends Omit<BaseProperties, "children"> {
   horizontal?: HorizontalPositionName | "aligned";
   /** Where it sits down its trigger: `end` (below, the default), `start` (above), `center`, `top`, `bottom`. */
   vertical?: VerticalPositionName;
+  /** Its pointer, aiming from the panel at its trigger (`FloatingPointer`): on by default. */
+  pointer?: boolean;
 }

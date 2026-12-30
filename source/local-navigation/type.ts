@@ -1,18 +1,11 @@
-import type { IconName } from "@sharadox/icon-web-library/icon/type";
 import type { SideColumnProperties, SideColumnWords } from "@sharadox/sharadox-design-web-library/side-column/type";
+import type { SubmenuNavigationItem } from "@sharadox/sharadox-design-web-library/submenu-navigation/type";
 
 /**
  * One row of a local navigation: a page (`href`; another site's address opens in a new tab), or a submenu (`items`)
- * that replaces the navigation with its own rows while it is open.
+ * that replaces the navigation with its own rows while it is open (`SubmenuNavigationItem`).
  */
-export interface LocalNavigationItem {
-  label: string;
-  href?: string;
-  /** Its icon, before its words, and alone in the folded strip (its first letter there without one). */
-  icon?: IconName;
-  /** A submenu's rows: the row then ends with a ">" and opens them. */
-  items?: readonly LocalNavigationItem[];
-}
+export type LocalNavigationItem = SubmenuNavigationItem;
 
 /** Every word a local navigation says: its column's, and its back button's. */
 export interface LocalNavigationWords extends SideColumnWords {

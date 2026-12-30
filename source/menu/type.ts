@@ -57,6 +57,8 @@ export interface MenuProperties extends BaseProperties {
   horizontal?: HorizontalPositionName | "aligned";
   /** Where it sits down its button: `end` (below, the default), `start` (above), `center`. */
   vertical?: VerticalPositionName;
+  /** Its pointer, aiming from the menu at its button (`FloatingPointer`): on by default. */
+  pointer?: boolean;
   /** Told when the menu opens or closes. */
   onOpenChange?: (open: boolean) => void;
   /** Its button can't be pressed. */

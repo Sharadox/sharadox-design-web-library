@@ -13,6 +13,7 @@ import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { colorIcon } from "@sharadox/sharadox-design-web-library/color-icon";
 import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
 import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
+import { FloatingPointer } from "@sharadox/sharadox-design-web-library/floating-pointer";
 import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 import type {
   BellNotification,
@@ -59,7 +60,7 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
  * The bell beside the profile picture, keeping the latest notifications: a square icon button like any other, with the
  * unread count in its indicator over its corner (99+ past 99, the end of the end by default; its name says how many,
  * `unreadLabel`, so the drawn count is never heard twice) that opens a panel beside it (below, at its
- * end, flipping where there is no room), in the browser's top layer. The panel is a non-modal dialog named `label`
+ * end, flipping where there is no room), in the browser's top layer, a pointer aiming from it at the bell (`FloatingPointer`; `pointer={false}` leaves it out). The panel is a non-modal dialog named `label`
  * that takes the focus as it opens; Escape closes it and gives the focus back to the bell, as does pressing the bell
  * again; a press outside or the focus leaving both closes it. It lists the notifications given (newest first), each
  * in its color with the role colors' icons, its message and how long ago it came (written again every minute while
@@ -90,6 +91,7 @@ export function NotificationBell({
   clearLabel,
   locale = "en",
   panel,
+  pointer = true,
   header,
   list,
   item,
@@ -182,6 +184,7 @@ export function NotificationBell({
           onBlur: leave,
         })}
       />
+      {open && pointer && <FloatingPointer panel={panelElement} />}
       <Box
         color="index"
         direction="top-to-bottom"

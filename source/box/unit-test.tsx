@@ -325,8 +325,10 @@ test("an indicator is the box's last child, a dot by default, in its own default
   expect(sectioned.lastElementChild!.textContent).toBe("3");
   expect(sectioned.lastElementChild!.getAttribute("data-style-corner")).toBe("circle");
   expect(sectioned.lastElementChild!.getAttribute("data-indicator-horizontal")).toBe("start");
-  // false (or nothing) draws none.
+  // false (or nothing) draws none: one shown before leaves the way it came, then goes.
   rerender(<Box indicator={false}>Inbox</Box>);
+  expect(container.querySelector("[data-indicator]")!.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(container.querySelector("[data-indicator]")!);
   expect(container.querySelector("[data-indicator]")).toBeNull();
   // A box holding nothing else still holds its indicator.
   rerender(<Box indicator />);

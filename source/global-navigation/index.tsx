@@ -1,10 +1,10 @@
 "use client";
-import { useId } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { Popover } from "@sharadox/sharadox-design-web-library/popover";
+import { useSubmenuNavigation } from "@sharadox/sharadox-design-web-library/submenu-navigation";
 import type {
   GlobalNavigationItem,
   GlobalNavigationLink,
@@ -35,25 +35,47 @@ const LOOK = { variant: "transparent", size: 32 } as const;
  * The site's global navigation, in its header's middle: a row of 32 transparent buttons, the page shown's (or its
  * parent's, unless `exact`) chosen and `aria-current`, and dropdowns (`items`) whose button (its words, then a chevron, 8 apart) opens a panel of their
  * pages (`Popover`), marked while one of them is shown; a page chosen there closes it. `vertical`, for a phone's menu,
- * it is a list instead, each dropdown a group of its pages under its label.
+ * its rows are those of a local navigation (`useSubmenuNavigation`): the same 32 transparent buttons filling the
+ * menu's width, the page shown's (or its parent's) chosen, and each dropdown a row ending with a ">" that swaps in its
+ * pages after a back button (`backLabel`, "Back to {name}"), never indented; the dropdown holding the page shown is open
+ * at first.
  *
  * @example
  * <GlobalNavigation label="Main" items={[{ label: "Home", href: "/en", exact: true }, { label: "Legal", items: [...] }]} />
+ * <GlobalNavigation label="Main" items={items} orientation="vertical" backLabel="Voltar a {name}" />
  */
 export function GlobalNavigation({
   label,
   items,
   orientation = "horizontal",
   path: given,
+  backLabel = "Back to {name}",
   className,
 }: GlobalNavigationProperties) {
   const browserPath = usePathname();
   const path = given ?? browserPath;
-  const id = useId();
+  const rows = useSubmenuNavigation<GlobalNavigationItem>({
+    label,
+    items,
+    back: backLabel,
+    path: plain(path),
+    isCurrent: (item, shown) => item.href !== undefined && isCurrentPath(item as GlobalNavigationLink, shown),
+  });
+  if (orientation === "vertical")
+    return (
+      <nav
+        aria-label={label}
+        data-orientation={orientation}
+        data-submenu-navigation=""
+        className={classNames(styles.navigation, className)}
+      >
+        {rows.draw(false)}
+      </nav>
+    );
   const page = (link: GlobalNavigationLink, onClick?: () => void) => {
     const current = isCurrentPath(link, path);
-    // In a list (a phone's menu, a dropdown's panel) its words line up at their start; in the row, centered.
-    const along = orientation === "vertical" || onClick ? "start" : "center";
+    // In a dropdown's panel its words line up at their start; in the row, centered.
+    const along = onClick ? "start" : "center";
     return (
       <Button
         {...LOOK}
@@ -76,19 +98,6 @@ export function GlobalNavigation({
           <li key={`${index} ${item.label}`} className={styles.item}>
             {!item.items ? (
               page(item as GlobalNavigationLink)
-            ) : orientation === "vertical" ? (
-              <div role="group" aria-labelledby={`${id}-${index}`} className={styles.group}>
-                <span id={`${id}-${index}`} className={styles.groupLabel}>
-                  {item.label}
-                </span>
-                <ul className={styles.list}>
-                  {item.items.map((link) => (
-                    <li key={link.href} className={styles.item}>
-                      {page(link)}
-                    </li>
-                  ))}
-                </ul>
-              </div>
             ) : (
               <Popover
                 padding={8}

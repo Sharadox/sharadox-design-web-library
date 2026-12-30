@@ -404,3 +404,18 @@ test("a submenu's chevron points to the end, which the icon turns with the readi
   }).css;
   expect(sheet).not.toMatch(/scaleX/);
 });
+
+test("a pointer aims from the menu at its button, by default, right before it; a submenu beside its item has none", () => {
+  render(draw());
+  fireEvent.click(trigger());
+  const pointers = () => document.querySelectorAll("[data-floating-pointer]");
+  expect(pointers()).toHaveLength(1);
+  expect(pointers()[0]!.nextElementSibling).toBe(screen.getAllByRole("menu")[0]);
+  fireEvent.click(screen.getByRole("menuitem", { name: "Share" }));
+  expect(screen.getAllByRole("menu")).toHaveLength(2);
+  expect(pointers()).toHaveLength(1);
+  cleanup();
+  render(draw({ pointer: false }));
+  fireEvent.click(trigger());
+  expect(document.querySelector("[data-floating-pointer]")).toBeNull();
+});
