@@ -1,0 +1,94 @@
+:where(.menu) {
+  display: inline-flex;
+}
+
+// As wide as 360, never wider than the screen; scrolling when taller than it.
+.panel {
+  inline-size: min(360px, calc(100vw - 2 * var(--scale-16)));
+  max-block-size: min(480px, calc(100dvh - 2 * var(--scale-64)));
+  overflow-y: auto;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--scale-8);
+  padding-inline-start: var(--scale-8);
+}
+
+.heading,
+.empty,
+.question {
+  margin: 0;
+  text-align: start;
+}
+
+.heading {
+  font-weight: 600;
+}
+
+.empty {
+  padding: var(--scale-8);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// Each: its row leading where it refers to, filling the width, then its icon buttons, at its top.
+.item {
+  display: flex;
+  align-items: start;
+  gap: var(--scale-8);
+}
+
+.link {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: auto;
+  padding-block: var(--scale-8);
+}
+
+div.link {
+  padding-inline: var(--scale-8);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--scale-4);
+  min-inline-size: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+// An unread one stands out.
+.item[data-unread] .title {
+  font-weight: 600;
+}
+
+.text,
+.time {
+  overflow-wrap: anywhere;
+  opacity: 0.75;
+}
+
+.answers {
+  display: flex;
+  justify-content: end;
+  gap: var(--scale-8);
+  flex-wrap: wrap;
+}

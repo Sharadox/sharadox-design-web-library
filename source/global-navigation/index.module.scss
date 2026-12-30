@@ -1,0 +1,52 @@
+// A row of its pages, 8 apart, from the start; a column filling its width when vertical.
+.navigation {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: var(--scale-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+}
+
+.navigation[data-orientation="vertical"],
+.navigation[data-orientation="vertical"] .list,
+.navigation[data-orientation="vertical"] .item,
+.panel,
+.panel .item {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.navigation[data-orientation="vertical"] .list,
+.panel {
+  flex-direction: column;
+}
+
+// A dropdown's pages in a phone's menu: under its label, 16 further in.
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+}
+
+.groupLabel {
+  padding-inline: var(--scale-8);
+  font-size: var(--size-32-font-size, 14px);
+  font-weight: 600;
+  text-align: start;
+}
+
+.group .list {
+  padding-inline-start: var(--scale-16);
+}

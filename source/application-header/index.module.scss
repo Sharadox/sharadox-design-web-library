@@ -1,0 +1,78 @@
+// Sticky at the top, as wide as the screen, on the page's background, its straight line under it; sliding up out of
+// sight while hidden.
+.header {
+  position: sticky;
+  z-index: 40;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--background-color);
+  border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  transition: translate var(--duration) var(--easing);
+}
+
+.header[data-hidden] {
+  translate: 0 -100%;
+}
+
+// Its row, 16 in from every edge: the start, the navigation filling the middle from the start, the end; 8 apart.
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-8);
+  padding: var(--scale-16);
+}
+
+.start,
+.end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--scale-8);
+}
+
+.navigation {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: start;
+  min-inline-size: 0;
+}
+
+.end {
+  margin-inline-start: auto;
+}
+
+// On a phone the navigation leaves the row for the menu; from 768 the menu button leaves.
+@media (max-width: 767.98px) {
+  .navigation {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .toggle,
+  .menu {
+    display: none;
+  }
+}
+
+// The phone's menu: under the row, its line between them, 16 in, filling what's left of the screen and scrolling.
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+  max-block-size: calc(100dvh - var(--application-header-block-size, 65px));
+  padding: var(--scale-16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block-start: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header {
+    transition: none;
+  }
+}
