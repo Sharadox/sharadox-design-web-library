@@ -8,6 +8,12 @@ Actions are named by their verb: the export path `@sharadox/sharadox-design-web-
 `…/chart-tessellate` (`fillTriangles`, `strokeTriangles`, `segmentTriangles` and `shapeOutline` keep their names).
 Scripts: `documentation:build`; CI job `prerelease-delete`.
 
+The application layout: `ApplicationLayout`, `ApplicationHeader` (hides scrolling down, shows scrolling up, a phone
+menu), `GlobalNavigation`, `ApplicationBody`, `SideColumn` (open, folded or hidden, resizable, remembered; a drawer on
+phones from a draggable `FloatingButton` or the screen's edge), `LocalNavigation` (submenus with a way back),
+`PageOutline` (On This Page), `CommunicationMenu` with `useBrowserCommunications`, and `useRememberedValue`. Its
+dependencies move to released versions.
+
 ## 0.2.1
 
 - The first 34 earlier changes (see the git history), then:

@@ -1,0 +1,207 @@
+@use "visually-hidden";
+
+// Not in the page on a phone: a drawer holds its content there. Beside the content from 768, as wide as it was dragged,
+// parted from the content by a straight line (the interface's line style, in the foreground's border color) that runs
+// the whole height of the page's row.
+.column {
+  position: relative;
+  display: none;
+  flex: none;
+  align-self: stretch;
+  inline-size: var(--side-column-width, 256px);
+  max-inline-size: 50vw;
+  border: 0 var(--line-style) var(--foreground-border-color);
+}
+
+.column[data-side="start"] {
+  border-inline-end-width: var(--line-thickness);
+}
+
+.column[data-side="end"] {
+  border-inline-start-width: var(--line-thickness);
+}
+
+@media (min-width: 768px) {
+  .column {
+    display: block;
+  }
+}
+
+// Before the page runs, a column hidden at first on this range isn't drawn at all (its state then hides it the same).
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .column:not([data-state])[data-tablet-state="hidden"] {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .column:not([data-state])[data-computer-state="hidden"] {
+    display: none;
+  }
+}
+
+// Folded: a strip as wide as its buttons and its padding.
+.column[data-state="folded"] {
+  inline-size: calc(var(--scale-32) + 2 * var(--scale-16));
+}
+
+// Hidden: no width and no line; only its button, over the content's corner.
+.column[data-state="hidden"] {
+  inline-size: 0;
+  border-width: 0;
+}
+
+// Sticky under the header, following it as it hides and shows; scrolling on its own when taller than the screen under
+// it. Its items stack, 8 apart, inside 16 of padding, from its top, filling its width, their text from the start.
+.sticky {
+  position: sticky;
+  inset-block-start: var(--application-header-offset, 0px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: var(--scale-8);
+  max-block-size: calc(100dvh - var(--application-header-offset, 0px));
+  padding: var(--scale-16);
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  text-align: start;
+  transition:
+    inset-block-start var(--duration) var(--easing),
+    max-block-size var(--duration) var(--easing);
+}
+
+.column[data-state="folded"] .sticky {
+  align-items: center;
+}
+
+// Its top row: its title, then its buttons.
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-8);
+}
+
+.title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+// The button bringing a hidden column back: sticky under the header, 16 into the content from the column's place.
+.hidden {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: calc(var(--application-header-offset, 0px) + var(--scale-16));
+  transition: inset-block-start var(--duration) var(--easing);
+}
+
+.reopen {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.column[data-side="start"] .reopen {
+  inset-inline-start: var(--scale-16);
+}
+
+.column[data-side="end"] .reopen {
+  inset-inline-end: var(--scale-16);
+}
+
+// Its border, to drag: 8 wide, centered on the line, the whole height of the column; a thicker line while hovered,
+// dragged or reached by the keyboard.
+.handle {
+  position: absolute;
+  z-index: 3;
+  inset-block: 0;
+  inline-size: var(--scale-8);
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.column[data-side="start"] .handle {
+  inset-inline-end: calc(-1 * var(--scale-4));
+}
+
+.column[data-side="end"] .handle {
+  inset-inline-start: calc(-1 * var(--scale-4));
+}
+
+.handle::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(50% - var(--line-thickness));
+  inline-size: calc(2 * var(--line-thickness));
+  background: var(--foreground-color);
+  opacity: 0;
+  transition: opacity var(--quick-duration) var(--easing);
+  content: "";
+}
+
+.handle:hover::after,
+.handle:active::after,
+.handle:focus-visible::after {
+  opacity: 1;
+}
+
+.handle:focus-visible {
+  outline: var(--focus-thickness) solid var(--focus-color);
+  outline-offset: 0;
+}
+
+// What reaches it on a phone only.
+@media (min-width: 768px) {
+  .phone {
+    display: none;
+  }
+}
+
+// The screen's end (or start) edge on a phone, under the header: a finger dragging in from it opens the column; it
+// still lets the page scroll up and down.
+.edge {
+  position: fixed;
+  z-index: 30;
+  inset-block: var(--application-header-offset, 0px) 0;
+  inline-size: var(--scale-16);
+  touch-action: pan-y;
+}
+
+.column[data-side="start"] ~ .edge {
+  inset-inline-start: 0;
+}
+
+.column[data-side="end"] ~ .edge {
+  inset-inline-end: 0;
+}
+
+// For the keyboard: out of sight until it has the focus, then over the edge's middle.
+.edgeButton {
+  position: fixed;
+  z-index: 30;
+  inset-block-end: var(--scale-16);
+}
+
+.column[data-side="start"] ~ .edgeButton {
+  inset-inline-start: var(--scale-16);
+}
+
+.column[data-side="end"] ~ .edgeButton {
+  inset-inline-end: var(--scale-16);
+}
+
+.edgeButton:not(:focus-visible) {
+  @include visually-hidden.visually-hidden;
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+  text-align: start;
+}

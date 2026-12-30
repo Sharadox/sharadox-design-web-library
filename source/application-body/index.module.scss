@@ -1,0 +1,26 @@
+// Its columns side by side, as tall as the tallest (so their lines run its whole height); the content fills the rest.
+.body {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.content {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  min-inline-size: 0;
+}
+
+.content[data-content="main"] {
+  gap: var(--scale-8);
+  padding: var(--scale-16);
+}
+
+// Scrolled to (On This Page, a link to a section), a heading or anything with an id stops 16 under the header.
+.content :where(h1, h2, h3, h4, h5, h6, [id]) {
+  scroll-margin-block-start: calc(var(--application-header-block-size, 65px) + var(--scale-16));
+}

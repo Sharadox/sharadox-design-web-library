@@ -1,0 +1,116 @@
+"use client";
+import { useId } from "react";
+import { usePathname } from "next/navigation";
+import { Icon } from "@sharadox/icon-web-library/icon";
+import { classNames } from "@sharadox/web-library/class-name";
+import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { Popover } from "@sharadox/sharadox-design-web-library/popover";
+import type {
+  GlobalNavigationItem,
+  GlobalNavigationLink,
+  GlobalNavigationProperties,
+} from "@sharadox/sharadox-design-web-library/global-navigation/type";
+import styles from "./index.module.scss";
+
+/** A path without its trailing slash. */
+const plain = (path: string) => path.replace(/(.)\/+$/, "$1");
+
+/**
+ * Whether a page of the navigation is the one shown, or (unless `exact`) holds it: `/en/portfolio` is current on
+ * `/en/portfolio/luis-pires-decor`.
+ *
+ * @example
+ * isCurrentPath({ label: "Portfolio", href: "/en/portfolio" }, "/en/portfolio/a"); // true
+ */
+export function isCurrentPath(link: GlobalNavigationLink, path: string): boolean {
+  const own = plain(link.href);
+  const shown = plain(path);
+  return shown === own || (!link.exact && shown.startsWith(`${own}/`));
+}
+
+/** The look of every page of it: a 32 transparent button. */
+const LOOK = { variant: "transparent", size: 32 } as const;
+
+/**
+ * The site's global navigation, in its header's middle: a row of 32 transparent buttons, the page shown's (or its
+ * parent's, unless `exact`) chosen and `aria-current`, and dropdowns (`items`) whose button opens a panel of their
+ * pages (`Popover`), marked while one of them is shown; a page chosen there closes it. `vertical`, for a phone's menu,
+ * it is a list instead, each dropdown a group of its pages under its label.
+ *
+ * @example
+ * <GlobalNavigation label="Main" items={[{ label: "Home", href: "/en", exact: true }, { label: "Legal", items: [...] }]} />
+ */
+export function GlobalNavigation({
+  label,
+  items,
+  orientation = "horizontal",
+  path: given,
+  className,
+}: GlobalNavigationProperties) {
+  const browserPath = usePathname();
+  const path = given ?? browserPath;
+  const id = useId();
+  const page = (link: GlobalNavigationLink, onClick?: () => void) => {
+    const current = isCurrentPath(link, path);
+    return (
+      <Button
+        {...LOOK}
+        justify={orientation === "vertical" ? "start" : "center"}
+        textAlign={orientation === "vertical" ? "start" : "center"}
+        href={link.href}
+        chosen={current}
+        {...(current && { "aria-current": "page" as const })}
+        {...(onClick && { onClick })}
+      >
+        {link.label}
+      </Button>
+    );
+  };
+  const holds = (item: GlobalNavigationItem) => item.items!.some((link) => isCurrentPath(link, path));
+  return (
+    <nav aria-label={label} data-orientation={orientation} className={classNames(styles.navigation, className)}>
+      <ul className={styles.list}>
+        {items.map((item, index) => (
+          <li key={`${index} ${item.label}`} className={styles.item}>
+            {!item.items ? (
+              page(item as GlobalNavigationLink)
+            ) : orientation === "vertical" ? (
+              <div role="group" aria-labelledby={`${id}-${index}`} className={styles.group}>
+                <span id={`${id}-${index}`} className={styles.groupLabel}>
+                  {item.label}
+                </span>
+                <ul className={styles.list}>
+                  {item.items.map((link) => (
+                    <li key={link.href} className={styles.item}>
+                      {page(link)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <Popover
+                padding={8}
+                gap={8}
+                trigger={
+                  <Button {...LOOK} chosen={holds(item)} suffix={<Icon name="chevron-down" />}>
+                    {item.label}
+                  </Button>
+                }
+              >
+                {({ close }) => (
+                  <ul className={classNames(styles.list, styles.panel)}>
+                    {item.items!.map((link) => (
+                      <li key={link.href} className={styles.item}>
+                        {page({ ...link }, close)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </Popover>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

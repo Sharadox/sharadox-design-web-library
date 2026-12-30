@@ -1,0 +1,15 @@
+import type { ReactNode } from "react";
+
+export interface ApplicationBodyProperties {
+  /** At its start: the area's navigation (`LocalNavigation`). */
+  start?: ReactNode;
+  /** At its end: On This Page (`PageOutline`). */
+  end?: ReactNode;
+  /**
+   * The content's element: `main` (the page's content, `id="content"`, 16 of padding) by default, or `div` for an
+   * area's layout holding pages that bring their own `ApplicationBody`.
+   */
+  as?: "main" | "div";
+  children: ReactNode;
+  className?: string;
+}

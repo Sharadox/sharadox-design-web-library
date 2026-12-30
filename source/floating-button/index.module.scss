@@ -1,0 +1,7 @@
+// Fixed over the page, above it (under a dialog); a finger on it drags it instead of scrolling the page.
+.place {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  touch-action: none;
+}
