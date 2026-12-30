@@ -64,7 +64,7 @@
     "*.{json,md,yml,yaml,scss}": "prettier --write"
   },
   "dependencies": {
-    "@sharadox/icon-web-library": "^0.10.0",
+    "@sharadox/icon-web-library": "0.11.0-development.110",
     "@sharadox/internationalization-web-library": "^0.6.0",
     "@sharadox/menu-web-library": "^0.1.5",
     "@sharadox/pointer-web-library": "^0.5.1",

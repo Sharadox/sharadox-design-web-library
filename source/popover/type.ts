@@ -48,7 +48,7 @@ export interface PopoverProperties extends Omit<BaseProperties, "children"> {
    * of the page is out of reach (`aria-modal`). Off by default: the focus leaving it closes it.
    */
   modal?: boolean;
-  /** Where it sits across its trigger: `aligned` (its start edge on the trigger's, the default), `start` and `end` beside it, `center`, `left`, `right`. */
+  /** Where it sits across its trigger: `center` (centered on it, the default), `aligned` (its start edge on the trigger's), `start` and `end` beside it, `left`, `right`. */
   horizontal?: HorizontalPositionName | "aligned";
   /** Where it sits down its trigger: `end` (below, the default), `start` (above), `center`, `top`, `bottom`. */
   vertical?: VerticalPositionName;

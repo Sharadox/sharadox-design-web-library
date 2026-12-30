@@ -14,6 +14,14 @@ phones from a draggable `FloatingButton` or the screen's edge), `LocalNavigation
 `PageOutline` (On This Page), `CommunicationMenu` with `useBrowserCommunications`, and `useRememberedValue`. Its
 dependencies move to released versions.
 
+Its second round: popovers and menus open below their button, centered on it, 8 away (a header's 16, through
+`--floating-gap`) and 16 from the screen's edges, and a popover's buttons line their words up at their start; an icon
+button shows its name in the browser's own tip; `TruncatedText` shows cut words whole in a tip; `IconChoice` (and
+`Choice`'s `iconOnly`) for icon radio groups framed like a switch; `ApplicationHeader` puts its sections 16 apart and
+takes `hideOnScroll`; `SideColumn` snaps between open, folded and hidden as its border is dragged, comes back from a
+16 pixel strip at the page's edge, and on phones opens from a fixed button below the header and from either edge
+(its `phone` property is gone); `GlobalNavigation`'s dropdown chevron sits with its words.
+
 ## 0.2.1
 
 - The first 34 earlier changes (see the git history), then:

@@ -23,11 +23,3 @@
 .item[data-level="4"] {
   padding-inline-start: var(--scale-32);
 }
-
-.label {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}

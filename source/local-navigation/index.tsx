@@ -5,6 +5,7 @@ import { Icon } from "@sharadox/icon-web-library/icon";
 import { newTab } from "@sharadox/web-library/navigation/new-tab";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { SideColumn } from "@sharadox/sharadox-design-web-library/side-column";
+import { TruncatedText } from "@sharadox/sharadox-design-web-library/truncated-text";
 import type {
   LocalNavigationItem,
   LocalNavigationProperties,
@@ -35,7 +36,7 @@ type FocusTarget = { root: Element; selector: string };
 
 /**
  * An area's navigation, in a column at the start of the page (`SideColumn`: resizable, foldable to its icons and
- * hidden, remembered on the device, a floating button and a drawer on a phone). Its rows are 32 transparent buttons:
+ * hidden, remembered on the device; on a phone, a drawer opened by a button below the header or a drag in from the screen's edge). Its rows are 32 transparent buttons:
  * a page (marked, active and `aria-current`, while it is the one shown; another site opens in a new tab), or a
  * submenu, ending with a ">", that replaces the rows with its own and a back button carrying the name of the menu it
  * goes back to, sliding in the reading direction (forward from the end, back from the start; not for reduced motion).
@@ -110,7 +111,7 @@ export function LocalNavigation({
             data-local-navigation-back=""
             onClick={back}
           >
-            {!folded && parentName}
+            {!folded && <TruncatedText>{parentName}</TruncatedText>}
           </Button>
         )}
         <ul className={styles.list}>
@@ -125,11 +126,7 @@ export function LocalNavigation({
               ...(item.icon && { icon: item.icon }),
               ...(folded && { "aria-label": item.label, title: item.label }),
             };
-            const words = folded ? (
-              !item.icon && item.label.charAt(0)
-            ) : (
-              <span className={styles.label}>{item.label}</span>
-            );
+            const words = folded ? !item.icon && item.label.charAt(0) : <TruncatedText>{item.label}</TruncatedText>;
             return (
               <li key={`${index} ${item.label}`} className={styles.item}>
                 {item.items ? (

@@ -53,6 +53,8 @@ test("a dropdown opens its pages; it is marked when one of them is shown, and a 
   const privacy = screen.getByRole("link", { name: "Privacy" });
   expect(privacy.getAttribute("aria-current")).toBe("page");
   expect(screen.getByRole("link", { name: "License" }).getAttribute("aria-current")).toBeNull();
+  // In the dropdown, its pages' words line up at their start.
+  expect([privacy.getAttribute("data-justify"), privacy.getAttribute("data-text-align")]).toEqual(["start", "start"]);
   fireEvent.click(privacy);
   expect(legal.getAttribute("aria-expanded")).toBe("false");
 });
@@ -69,4 +71,13 @@ test("vertical: a list, each dropdown a group named by its label holding its pag
   const group = within(nav()).getByRole("group", { name: "Legal" });
   expect(within(group).getByRole("link", { name: "License" }).getAttribute("aria-current")).toBe("page");
   expect(within(nav()).queryByRole("button")).toBeNull();
+});
+
+test("a dropdown's chevron sits with its words in its button's one part, 8 apart, not in a suffix", () => {
+  render(<GlobalNavigation label="Main" items={ITEMS} />);
+  const legal = within(nav()).getByRole("button", { name: "Legal" });
+  expect(legal.querySelector('[data-section="suffix"]')).toBeNull();
+  const content = legal.querySelector('[data-section="content"]')!;
+  expect(content.textContent).toBe("Legal");
+  expect(content.querySelectorAll("svg")).toHaveLength(1);
 });

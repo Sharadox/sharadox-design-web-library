@@ -1,0 +1,14 @@
+// A 32 frame, like a switch's track: its line, a gap of one line, then its options side by side, one line apart,
+// each a square as tall as the frame's inside allows.
+.frame {
+  gap: var(--line-thickness);
+  padding: var(--line-thickness);
+  --icon-choice-option-size: calc(var(--current-minimum-size) - 4 * var(--line-thickness));
+}
+
+.frame > .option {
+  inline-size: var(--icon-choice-option-size);
+  block-size: var(--icon-choice-option-size);
+  min-inline-size: var(--icon-choice-option-size);
+  min-block-size: var(--icon-choice-option-size);
+}

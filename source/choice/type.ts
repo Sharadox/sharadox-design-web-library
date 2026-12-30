@@ -19,6 +19,8 @@ export interface ChoiceProperties extends Omit<BaseProperties, "children" | "onC
   options: readonly ChoiceOption[];
   value: string;
   onChange: (value: string) => void;
+  /** Each option shows only its icon, named by its words (shown in the browser's own tip). */
+  iconOnly?: boolean;
   /** Every option's button: every property of a `Button` (transparent, index and 32 by default; the chosen one active). */
   option?: Partial<ButtonProperties>;
 }

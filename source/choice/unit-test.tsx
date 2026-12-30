@@ -193,3 +193,23 @@ test("a filled choice's options take the text on its fill", () => {
   );
   for (const option of screen.getAllByRole("radio")) expect(option.getAttribute("data-color")).toBe("inherit");
 });
+
+test("icons alone: each option a square icon button named by its words, which show in the browser's own tip", () => {
+  render(
+    <Choice
+      label="Color"
+      iconOnly
+      options={[
+        { value: "inherit", label: "System", icon: "monitor" },
+        { value: "black", label: "Black", icon: "moon" },
+      ]}
+      value="black"
+      onChange={() => {}}
+    />,
+  );
+  const black = screen.getByRole("radio", { name: "Black" });
+  expect(black.hasAttribute("data-square")).toBe(true);
+  expect(black.getAttribute("title")).toBe("Black");
+  expect(black.textContent).toBe("");
+  expect(black.getAttribute("aria-checked")).toBe("true");
+});

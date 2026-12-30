@@ -7,16 +7,22 @@
   position: relative;
   display: inline-flex;
   vertical-align: middle;
+  // The gap its panel keeps from it: the one the piece around it sets (a header's 16), else 8.
+  --floating-panel-gap: var(--floating-gap, var(--scale-8));
 
   @include top-layer.placement;
 }
 
-// In the top layer by its trigger, a little away from it, never wider or taller than the screen (scrolling itself).
+// In the top layer by its trigger, 8 away from it (or the gap the piece around it sets, `--floating-gap`) and 16 from
+// the screen's edges, never wider or taller than the screen (scrolling itself).
 .panel {
   @include top-layer.panel(var(--top-layer-y) var(--top-layer-x));
 
   box-sizing: border-box;
-  margin: var(--scale-4);
+  margin-block: var(--floating-panel-gap);
+  margin-inline: var(--scale-16);
+  // What opens inside it keeps 8 again.
+  --floating-gap: initial;
   inline-size: max-content;
   max-inline-size: min(400px, calc(100vw - 2 * var(--scale-16)));
   max-block-size: calc(100dvh - 2 * var(--scale-16));

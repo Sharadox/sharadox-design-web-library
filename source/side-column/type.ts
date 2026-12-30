@@ -4,15 +4,12 @@ import type { IconName } from "@sharadox/icon-web-library/icon/type";
 /**
  * How a side column shows on a tablet or a computer: `open` (its whole content, as wide as it was dragged), `folded`
  * (a thin strip: the button that opens it again, and its `folded` content, icons) or `hidden` (none of it: a small
- * button over the page's corner brings it back).
+ * button below the header, at the page's top start or end, brings it back).
  */
 export type SideColumnState = "open" | "folded" | "hidden";
 
 /** The widths a side column's state is remembered for apart: a tablet (768 to 1279 pixels) and a computer (1280 and more). */
 export type SideColumnRange = "tablet" | "computer";
-
-/** How a phone (under 768 pixels) reaches the column: a floating button it can drag, or a drag in from the screen's edge. */
-export type SideColumnPhone = "floating-button" | "edge";
 
 /** Every word a side column says (each a button's or a region's name), in the page's language. */
 export interface SideColumnWords {
@@ -45,9 +42,7 @@ export interface SideColumnProperties {
   maximumWidth?: number;
   /** Its state at first on a tablet and on a computer: open on both by default. */
   defaultStates?: Partial<Record<SideColumnRange, SideColumnState>>;
-  /** How a phone reaches it (`floating-button` by default). */
-  phone?: SideColumnPhone;
-  /** The floating button's icon on a phone, and the button bringing it back from hidden (`menu` by default). */
+  /** The icon of the button opening it on a phone and of the one bringing it back from hidden (`menu` by default). */
   icon?: IconName;
   words: SideColumnWords;
   /** What its folded strip shows under its open button (icons leading where its items do). */

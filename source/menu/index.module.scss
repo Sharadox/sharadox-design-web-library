@@ -2,13 +2,15 @@
 @use "top-layer";
 @use "scrolling-box";
 
-// Where its menu sits along each axis, from its horizontal and vertical positions (below, its start edge on the
-// button's, by default): start and end follow the text's direction, left and right are fixed sides; centered along an
+// Where its menu sits along each axis, from its horizontal and vertical positions (below, centered on its button, by
+// default): start and end follow the text's direction, left and right are fixed sides; centered along an
 // axis, it spans that axis, centered on its button.
 :where(.anchor) {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
+  // The gap its panel keeps from it: the one the piece around it sets (a header's 16), else 8.
+  --floating-panel-gap: var(--floating-gap, var(--scale-8));
   --menu-x: span-x-end;
   --menu-y: y-end;
 }
@@ -51,11 +53,15 @@
   transform: rotate(180deg);
 }
 
-// In the top layer by its button, a little away from it, as wide as its longest item.
+// In the top layer by its button, 8 away from it (or the gap the piece around it sets, `--floating-gap`) and 16 from
+// the screen's edges, as wide as its longest item.
 .panel {
   @include top-layer.panel(var(--menu-y) var(--menu-x));
 
-  margin: var(--scale-4);
+  margin-block: var(--floating-panel-gap);
+  margin-inline: var(--scale-16);
+  // What opens inside it keeps 8 again.
+  --floating-gap: initial;
   inline-size: max-content;
   min-inline-size: 160px;
   max-inline-size: 320px;
@@ -73,6 +79,7 @@
 // A submenu beside its item, toward the end, its top on the item's.
 .submenu {
   position-area: x-end span-y-end;
+  margin: 0 var(--scale-4);
 }
 
 :where(.entry) {

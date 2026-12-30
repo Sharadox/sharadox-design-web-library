@@ -11,8 +11,8 @@ import {
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { Drawer } from "@sharadox/sharadox-design-web-library/drawer";
-import { FloatingButton } from "@sharadox/sharadox-design-web-library/floating-button";
 import { useRememberedValue } from "@sharadox/sharadox-design-web-library/remembered-value";
+import { TruncatedText } from "@sharadox/sharadox-design-web-library/truncated-text";
 import type {
   SideColumnProperties,
   SideColumnRange,
@@ -25,8 +25,8 @@ const TABLET = "(min-width: 768px)";
 const COMPUTER = "(min-width: 1280px)";
 /** How far the keyboard's arrows move its border. */
 const KEYBOARD_STEP = 16;
-/** How far under its narrowest a drag folds it. */
-const FOLD_DISTANCE = 64;
+/** A folded strip's width: its 32 buttons and 16 of padding on each side. */
+const FOLDED_WIDTH = 64;
 /** How far in from the edge a finger drags before the column opens on a phone. */
 const EDGE_DISTANCE = 24;
 
@@ -63,24 +63,54 @@ function useScreenRange(): SideColumnRange | "phone" | undefined {
 /** Whether an element is in right-to-left text. */
 const rightToLeft = (element: Element) => element.closest("[dir]")?.getAttribute("dir") === "rtl";
 
+/** The state a drag to `width` lands on, and its width when open. */
+interface Snap {
+  state: SideColumnState;
+  width: number;
+}
+
+/**
+ * Where a drag to `width` lands: open from its narrowest up (held under its widest); under it, the nearest of hidden
+ * (nothing), folded (its strip) and open at its narrowest.
+ *
+ * @example
+ * snapWidth(70, 192, 480); // { state: "folded", width: 192 }
+ */
+export function snapWidth(width: number, minimumWidth: number, maximumWidth: number): Snap {
+  if (width >= minimumWidth) return { state: "open", width: Math.min(width, maximumWidth) };
+  const nearest = (
+    [
+      ["hidden", 0],
+      ["folded", FOLDED_WIDTH],
+      ["open", minimumWidth],
+    ] as const
+  ).reduce((best, each) => (Math.abs(each[1] - width) < Math.abs(best[1] - width) ? each : best));
+  return { state: nearest[0], width: minimumWidth };
+}
+
 /**
  * A column beside the page's content (a local navigation at its start, On This Page at its end), parted from it by a
  * line, sticky under the site's header (following it as it hides and shows, `--application-header-offset`) and
- * scrolling on its own. Its top row holds its title and its Fold and Hide buttons. Folded, it is a thin strip: its
- * Open button and its `folded` content (icons); hidden, only a small button over the content's corner brings it back.
- * Dragging its border (a separator, which the keyboard moves too: arrows by 16, Home and End to its narrowest and
- * widest, Enter back) makes it wider or narrower, between `minimumWidth` and `maximumWidth`; dragged well under its
- * narrowest it folds, and a double-click on its border gives it back its width. This device remembers its width and,
- * apart for a tablet and a computer, its state (`storageKey`); `defaultStates` says each range's state at first (an On
- * This Page hidden on a tablet), right from the first paint.
+ * scrolling on its own. Its top row holds its title (cut with an ellipsis, whole in a tip) and its Fold and Hide
+ * buttons. Folded, it is a thin strip: its Open button and its `folded` content (icons); hidden, a small button below
+ * the header, at the page's top start (or end, on its side), brings it back.
  *
- * On a phone (under 768 pixels) it leaves the page: a drawer from its side holds its content, opened by a floating
- * button the visitor can drag elsewhere (`phone="floating-button"`, `FloatingButton`), or by dragging a finger in from
- * the screen's edge on its side (`phone="edge"`; for the keyboard, a button that shows only while it has the focus); a
- * link tapped in it closes it, and so does the screen widening.
+ * Its border (a separator) drags it: wider or narrower while open, between `minimumWidth` and `maximumWidth`; under
+ * its narrowest, it snaps as it moves to the nearest of open (at its narrowest), folded and hidden, and stays there
+ * once let go. Folded, its border drags it open or hidden; hidden, a 16 pixel strip at the page's edge on its side
+ * drags it back, folded at first, then open as the drag goes on. The keyboard moves the border too (arrows by 16, Home
+ * and End to its narrowest and widest, Enter back; narrowed under its narrowest it folds, and folded, widened it
+ * opens), and a double-click on it gives it back its width. This device remembers its width and, apart for a tablet
+ * and a computer, its state (`storageKey`); `defaultStates` says each range's state at first (an On This Page hidden
+ * on a tablet), right from the first paint.
+ *
+ * On a phone (under 768 pixels) it leaves the page: a drawer from its side holds its content, opened by a 32 square
+ * button fixed below the header at the top start (or end) of the screen, which moves up with the header as it hides,
+ * or by dragging a finger in from the screen's edge on its side; a link tapped in it closes it, and so does the screen
+ * widening.
  *
  * @example
- * <SideColumn side="end" label="On This Page" storageKey="page-outline" phone="edge" defaultStates={{ tablet: "hidden" }} words={words}>
+ * <SideColumn side="end" label="On This Page" storageKey="page-outline" defaultStates={{ tablet: "hidden" }} words={words}>
  *   <PageOutline … />
  * </SideColumn>
  */
@@ -93,7 +123,6 @@ export function SideColumn({
   minimumWidth = 192,
   maximumWidth = 480,
   defaultStates,
-  phone = "floating-button",
   icon = "menu",
   words,
   folded,
@@ -107,8 +136,10 @@ export function SideColumn({
   const tabletState = useRememberedValue(`${storageKey}-state-tablet`, tablet, isState);
   const computerState = useRememberedValue(`${storageKey}-state-computer`, computer, isState);
   const ranged = range === "tablet" ? tabletState : computerState;
+  // While its border is dragged, the state it would land on shows.
+  const [preview, setPreview] = useState<SideColumnState>();
   // Before the page runs (and on a phone, where it isn't in the page), the style sheet decides from the defaults.
-  const state = range === undefined || range === "phone" ? undefined : ranged.value;
+  const state = range === undefined || range === "phone" ? undefined : (preview ?? ranged.value);
   const [drawer, setDrawer] = useState(false);
   const element = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; from: number; sign: number }>(undefined);
@@ -121,31 +152,51 @@ export function SideColumn({
   }
   const hold = (value: number) => Math.max(minimumWidth, Math.min(maximumWidth, value));
   const draw = (value: number) => element.current!.style.setProperty("--side-column-width", `${value}px`);
+  // How wide it shows now: open, its width; folded, its strip; hidden, nothing.
+  const shownWidth = state === "folded" ? FOLDED_WIDTH : state === "hidden" ? 0 : width.value;
   // Dragging away from the content widens it: rightward for a column at the start of left-to-right text.
   const signOf = (target: Element) => (side === "start" ? 1 : -1) * (rightToLeft(target) ? -1 : 1);
   const press = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
-    drag.current = { x: event.clientX, from: width.value, sign: signOf(event.currentTarget) };
+    drag.current = { x: event.clientX, from: shownWidth, sign: signOf(event.currentTarget) };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
-  const raw = (event: PointerEvent<HTMLElement>) =>
-    drag.current!.from + (event.clientX - drag.current!.x) * drag.current!.sign;
+  const snapped = (event: PointerEvent<HTMLElement>) =>
+    snapWidth(drag.current!.from + (event.clientX - drag.current!.x) * drag.current!.sign, minimumWidth, maximumWidth);
   const move = (event: PointerEvent<HTMLElement>) => {
     if (!drag.current) return;
-    draw(hold(raw(event)));
+    const landing = snapped(event);
+    setPreview(landing.state);
+    if (landing.state === "open") draw(landing.width);
   };
   const release = (event: PointerEvent<HTMLElement>) => {
     if (!drag.current) return;
-    const wanted = raw(event);
+    const landing = snapped(event);
     drag.current = undefined;
-    width.set(hold(wanted));
-    if (wanted < minimumWidth - FOLD_DISTANCE) ranged.set("folded");
+    setPreview(undefined);
+    if (landing.state === "open") width.set(landing.width);
+    ranged.set(landing.state);
+  };
+  // A cancelled drag keeps the state and the width it had.
+  const cancel = () => {
+    if (!drag.current) return;
+    drag.current = undefined;
+    setPreview(undefined);
+    draw(width.value);
   };
   const keys = (event: KeyboardEvent<HTMLElement>) => {
     const sign = signOf(event.currentTarget);
+    const steps: Record<string, number> = { ArrowRight: KEYBOARD_STEP * sign, ArrowLeft: -KEYBOARD_STEP * sign };
+    if (state === "folded") {
+      // Folded, widening opens it; nothing else moves it (its strip has no narrower state to reach by the keyboard).
+      if ((steps[event.key] ?? 0) <= 0) return;
+      event.preventDefault();
+      ranged.set("open");
+      return;
+    }
     const next: Record<string, () => number> = {
-      ArrowRight: () => width.value + KEYBOARD_STEP * sign,
-      ArrowLeft: () => width.value - KEYBOARD_STEP * sign,
+      ArrowRight: () => width.value + steps.ArrowRight!,
+      ArrowLeft: () => width.value + steps.ArrowLeft!,
       Home: () => minimumWidth,
       End: () => maximumWidth,
       Enter: () => defaultWidth,
@@ -153,13 +204,17 @@ export function SideColumn({
     const change = next[event.key];
     if (!change) return;
     event.preventDefault();
-    width.set(hold(change()));
+    const wanted = change();
+    if (wanted < minimumWidth) ranged.set("folded");
+    else width.set(hold(wanted));
   };
-  const reset = () => width.forget();
+  const reset = () => {
+    if (state !== "folded") width.forget();
+  };
   // On a phone by its edge: a drag in from it, past 24 pixels, opens the drawer.
   const edgePress = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return;
-    edge.current = { x: event.clientX, sign: rightToLeft(event.currentTarget) ? 1 : -1 };
+    edge.current = { x: event.clientX, sign: signOf(event.currentTarget) };
     event.currentTarget.setPointerCapture?.(event.pointerId);
   };
   const edgeMove = (event: PointerEvent<HTMLElement>) => {
@@ -171,6 +226,7 @@ export function SideColumn({
   const openLabel = `${words.open} ${label}`;
   const foldIcon = side === "start" ? "chevron-double-start" : "chevron-double-end";
   const unfoldIcon = side === "start" ? "chevron-double-end" : "chevron-double-start";
+  const shownTitle = title ?? label;
   return (
     <>
       <aside
@@ -214,7 +270,11 @@ export function SideColumn({
             ) : (
               <>
                 <div className={styles.bar}>
-                  <span className={styles.title}>{title ?? label}</span>
+                  {typeof shownTitle === "string" ? (
+                    <TruncatedText className={styles.title}>{shownTitle}</TruncatedText>
+                  ) : (
+                    <span className={styles.title}>{shownTitle}</span>
+                  )}
                   <Button
                     square
                     variant="transparent"
@@ -237,60 +297,46 @@ export function SideColumn({
             )}
           </div>
         )}
-        {state !== "hidden" && state !== "folded" && (
-          <div
-            role="separator"
-            tabIndex={0}
-            aria-label={words.resize}
-            aria-orientation="vertical"
-            aria-valuenow={width.value}
-            aria-valuemin={minimumWidth}
-            aria-valuemax={maximumWidth}
-            className={styles.handle}
-            onPointerDown={press}
-            onPointerMove={move}
-            onPointerUp={release}
-            onPointerCancel={release}
-            onKeyDown={keys}
-            onDoubleClick={reset}
-          />
-        )}
-      </aside>
-      {phone === "floating-button" ? (
-        <FloatingButton
-          label={openLabel}
-          icon={icon}
-          storageKey={`${storageKey}-place`}
-          expanded={drawer}
-          className={styles.phone}
-          onClick={() => setDrawer(true)}
+        {/* Its border in every state (hidden, a strip at the page's edge): one element, so a drag goes on through them. */}
+        <div
+          role="separator"
+          tabIndex={state === "hidden" ? -1 : 0}
+          aria-label={words.resize}
+          aria-orientation="vertical"
+          aria-valuenow={shownWidth}
+          aria-valuemin={0}
+          aria-valuemax={maximumWidth}
+          className={styles.handle}
+          onPointerDown={press}
+          onPointerMove={move}
+          onPointerUp={release}
+          onPointerCancel={cancel}
+          onKeyDown={keys}
+          onDoubleClick={reset}
         />
-      ) : (
-        <>
-          <div
-            aria-hidden="true"
-            data-side-column-edge=""
-            className={classNames(styles.phone, styles.edge)}
-            onPointerDown={edgePress}
-            onPointerMove={edgeMove}
-            onPointerUp={edgeRelease}
-            onPointerCancel={edgeRelease}
-          />
-          <Button
-            variant="outlined"
-            size={32}
-            icon={icon}
-            backgroundColor="background"
-            opaqueTransparency
-            aria-haspopup="dialog"
-            aria-expanded={drawer}
-            className={classNames(styles.phone, styles.edgeButton)}
-            onClick={() => setDrawer(true)}
-          >
-            {openLabel}
-          </Button>
-        </>
-      )}
+      </aside>
+      <div
+        aria-hidden="true"
+        data-side-column-edge=""
+        className={classNames(styles.phone, styles.edge)}
+        onPointerDown={edgePress}
+        onPointerMove={edgeMove}
+        onPointerUp={edgeRelease}
+        onPointerCancel={edgeRelease}
+      />
+      <Button
+        square
+        variant="outlined"
+        size={32}
+        icon={icon}
+        backgroundColor="background"
+        opaqueTransparency
+        aria-label={openLabel}
+        aria-haspopup="dialog"
+        aria-expanded={drawer}
+        className={classNames(styles.phone, styles.opener)}
+        onClick={() => setDrawer(true)}
+      />
       {range === "phone" && (
         <Drawer open={drawer} onClose={() => setDrawer(false)} title={label} closeLabel={words.close} edge={side}>
           {/* A link tapped in it closes it: the page it leads to shows. */}

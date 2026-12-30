@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { SideColumn } from "@sharadox/sharadox-design-web-library/side-column";
 import type { PageOutlineItem, PageOutlineProperties } from "@sharadox/sharadox-design-web-library/page-outline/type";
+import { TruncatedText } from "@sharadox/sharadox-design-web-library/truncated-text";
 import styles from "./index.module.scss";
 
 /** What a person scrolls with themselves: after any, reading marks headings again. */
@@ -60,8 +61,8 @@ function whenScrollFree(then: () => void) {
 
 /**
  * On This Page: a column at the end of the page (`SideColumn`: resizable, foldable to a thin strip and hidden,
- * remembered on the device; hidden at first on a tablet; on a phone, a drawer opened by dragging in from the screen's
- * end edge) listing the page's headings and subheadings (`items`, or read from the page by `selector`, each heading
+ * remembered on the device; hidden at first on a tablet; on a phone, a drawer opened by a button below the header at
+ * the top end, or by dragging in from the screen's end edge) listing the page's headings and subheadings (`items`, or read from the page by `selector`, each heading
  * given an id from its words when it has none), a subheading 16 further in. Choosing one glides there (at once for
  * reduced motion; in a drawer, once it has let the page go), puts it in the address, moves the keyboard's focus to it
  * and marks it until the visitor scrolls themselves; while reading, it marks the last heading that reached the line
@@ -136,7 +137,6 @@ export function PageOutline({
       side="end"
       label={label}
       storageKey={storageKey}
-      phone="edge"
       icon="align-end"
       defaultStates={{ tablet: "hidden", ...defaultStates }}
       words={words}
@@ -156,7 +156,7 @@ export function PageOutline({
                 {...(item.id === current && { "aria-current": "location" as const })}
                 onClick={(event: MouseEvent<HTMLElement>) => glide(event, item.id)}
               >
-                <span className={styles.label}>{item.label}</span>
+                <TruncatedText>{item.label}</TruncatedText>
               </Button>
             </li>
           ))}

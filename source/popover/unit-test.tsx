@@ -212,10 +212,10 @@ test("its trigger can be any element: given as one, it takes the attributes, its
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
-test("it sits anywhere around its trigger: below, its start edge on the trigger's, by default", () => {
+test("it sits anywhere around its trigger: below, centered on it, by default", () => {
   const { container } = render(draw());
   const anchor = container.querySelector("[data-horizontal]")!;
-  expect([anchor.getAttribute("data-horizontal"), anchor.getAttribute("data-vertical")]).toEqual(["aligned", "end"]);
+  expect([anchor.getAttribute("data-horizontal"), anchor.getAttribute("data-vertical")]).toEqual(["center", "end"]);
   cleanup();
   const { container: again } = render(draw({ horizontal: "end", vertical: "center" }));
   const moved = again.querySelector("[data-horizontal]")!;
@@ -261,7 +261,11 @@ test("its style: in the top layer by its trigger, a little away from it, flippin
   }).css;
   expect(css).toMatch(/position-area: var\(--top-layer-y\) var\(--top-layer-x\)/);
   expect(css).toMatch(/position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline/);
-  expect(css).toMatch(/margin: var\(--scale-4\)/);
+  // 8 from its trigger (or the gap the piece around it sets: a header's 16), and 16 from the screen's edges.
+  expect(css).toMatch(/margin-block: var\(--floating-panel-gap\);\s*margin-inline: var\(--scale-16\);/);
+  // Its anchor takes the gap the piece around it sets (8 by default); inside its panel, a nested one is 8 again.
+  expect(css).toMatch(/\.anchor\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/);
+  expect(css).toMatch(/\.panel \{[^}]*--floating-gap: initial;/);
   expect(css).toMatch(/max-inline-size: min\(400px, 100vw - 2 \* var\(--scale-16\)\)/);
   expect(css).toMatch(/animation: presence-in/);
   // Every placement on each axis.
@@ -345,4 +349,26 @@ test("its trigger looks pressed (active) while it is open, like a select's butto
   expect(screen.getByRole("button", { name: "Info" }).getAttribute("data-state")).toBe("active");
   expect(screen.getByRole("button", { name: "Kept" }).getAttribute("data-state")).toBe("hover");
   expect(screen.getByRole("button", { name: "Plain" }).hasAttribute("chosen")).toBe(false);
+});
+
+test("its buttons line their words up at their start, as in every dropdown; one's own alignment wins", () => {
+  render(
+    draw({
+      defaultOpen: true,
+      children: (
+        <>
+          <Button>Copy</Button>
+          <Button justify="center" textAlign="center">
+            Done
+          </Button>
+        </>
+      ),
+    }),
+  );
+  const copy = screen.getByRole("button", { name: "Copy" });
+  expect([copy.getAttribute("data-justify"), copy.getAttribute("data-text-align")]).toEqual(["start", "start"]);
+  const done = screen.getByRole("button", { name: "Done" });
+  expect([done.getAttribute("data-justify"), done.getAttribute("data-text-align")]).toEqual(["center", "center"]);
+  // Its trigger, outside the panel, keeps its own.
+  expect(screen.getByRole("button", { name: "Share" }).getAttribute("data-justify")).not.toBe("start");
 });

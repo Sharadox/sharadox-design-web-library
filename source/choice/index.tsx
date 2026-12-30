@@ -14,12 +14,13 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowDown: 1, A
  * It builds on Box: every base property goes to the group's box (a wrapping row) and wins over its defaults. Its
  * part: `option`, every option's `Button` (transparent, index and 32 by default), after the group's color, color style,
  * corner, line, size and glass; a chosen option keeps the others' variant and is active
- * (whatever state they have), and an option's own icon wins.
+ * (whatever state they have), and an option's own icon wins. With `iconOnly`, each option is its icon alone: a square
+ * button named by its words, which show in the browser's own tip.
  *
  * @example
  * <Choice label="Size" options={[{ value: "small", label: "Small" }, …]} value={size} onChange={setSize} />
  */
-export function Choice({ label, options, value, onChange, option: part, ...base }: ChoiceProperties) {
+export function Choice({ label, options, value, onChange, option: part, iconOnly = false, ...base }: ChoiceProperties) {
   const chosen = Math.max(
     0,
     options.findIndex((option) => option.value === value),
@@ -55,6 +56,8 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
             // The chosen option keeps the others' variant and shows the active state, still taking clicks.
             chosen: option.value === value,
             ...(option.icon && { icon: option.icon }),
+            // Icons alone: square, named by its words (which the button shows in the browser's own tip).
+            ...(iconOnly && { square: true, "aria-label": option.label }),
             role: "radio",
             "aria-checked": option.value === value,
             tabIndex: index === chosen ? 0 : -1,
@@ -62,7 +65,7 @@ export function Choice({ label, options, value, onChange, option: part, ...base 
             onKeyDown: move,
           })}
         >
-          {option.label}
+          {!iconOnly && option.label}
         </Button>
       ))}
     </Box>

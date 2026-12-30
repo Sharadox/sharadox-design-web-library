@@ -295,6 +295,12 @@ test("the pointer moving over an item focuses it", () => {
   expect(document.activeElement).toBe(items()[2]);
 });
 
+test("its menu sits below its button, centered on it, by default", () => {
+  const { container } = render(draw());
+  const anchor = container.querySelector("[data-horizontal]")!;
+  expect([anchor.getAttribute("data-horizontal"), anchor.getAttribute("data-vertical")]).toEqual(["center", "end"]);
+});
+
 test("a square trigger has no chevron; its placement is any side", () => {
   const { container } = render(
     <Menu items={ENTRIES} square icon="menu" aria-label="More" horizontal="end" vertical="center" />,
@@ -363,7 +369,12 @@ test("its menu sits by its button in the top layer, anywhere around it; a submen
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.panel \{[^}]*position-area: var\(--menu-y\) var\(--menu-x\)/);
-  expect(sheet).toMatch(/\.submenu \{[^}]*position-area: x-end span-y-end/);
+  expect(sheet).toMatch(/\.submenu \{[^}]*position-area: x-end span-y-end;\s*margin: 0 var\(--scale-4\);/);
+  // Below and centered on its button by default, 8 away (or the piece around it's gap), 16 from the screen's edges.
+  expect(sheet).toMatch(/margin-block: var\(--floating-panel-gap\);\s*margin-inline: var\(--scale-16\);/);
+  // Its anchor takes the gap the piece around it sets (8 by default); inside its panel, a nested one is 8 again.
+  expect(sheet).toMatch(/\.anchor\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/);
+  expect(sheet).toMatch(/\.panel \{[^}]*--floating-gap: initial;/);
   expect(sheet).toMatch(/\.anchor\[data-horizontal=start\]\) \{\s*--menu-x: x-start/);
   expect(sheet).toMatch(/\.item\):focus \{[^}]*background: var\(--current-transparent-hover-color\)/);
   expect(sheet).toMatch(/\.open\) \{[^}]*transform: rotate\(180deg\)/);

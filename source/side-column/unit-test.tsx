@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { SideColumn, screenRange } from "@sharadox/sharadox-design-web-library/side-column";
 import type { SideColumnProperties } from "@sharadox/sharadox-design-web-library/side-column/type";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 /** The screen's width, which the media queries read. */
 let width = 1440;
@@ -74,7 +75,7 @@ test("open: a region with its title, its fold and hide buttons, its content and 
   expect(within(aside()).getByRole("link", { name: "All Projects" })).toBeTruthy();
   expect(handle().getAttribute("aria-orientation")).toBe("vertical");
   expect(handle().getAttribute("aria-valuenow")).toBe("256");
-  expect(handle().getAttribute("aria-valuemin")).toBe("192");
+  expect(handle().getAttribute("aria-valuemin")).toBe("0");
   expect(handle().getAttribute("aria-valuemax")).toBe("480");
 });
 
@@ -86,13 +87,13 @@ test("its label is its title by default; the side and the states at first are on
   expect(aside().getAttribute("data-computer-state")).toBe("open");
 });
 
-test("folding leaves a strip with its open button and its folded content; opening brings it back", () => {
+test("folding leaves a strip with its open button, its folded content and its border; opening brings it back", () => {
   column({ folded: <a href="/en/portfolio">P</a> });
   fireEvent.click(button("Fold"));
   expect(aside().getAttribute("data-state")).toBe("folded");
   expect(within(aside()).queryByRole("link", { name: "All Projects" })).toBeNull();
   expect(within(aside()).getByRole("link", { name: "P" })).toBeTruthy();
-  expect(within(aside()).queryByRole("separator")).toBeNull();
+  expect(handle().getAttribute("aria-valuenow")).toBe("64");
   expect(JSON.parse(localStorage.getItem("local-state-computer")!)).toBe("folded");
   fireEvent.click(button("Open"));
   expect(aside().getAttribute("data-state")).toBe("open");
@@ -141,17 +142,62 @@ test("dragging its border changes its width, held between its narrowest and wide
   expect(aside().style.getPropertyValue("--side-column-width")).toBe("480px");
 });
 
-test("dragged well under its narrowest, it folds (keeping its width); a little under, it stops at its narrowest", () => {
+test("dragged under its narrowest it snaps, as it moves, to the nearest of open, folded and hidden", () => {
   column();
   fireEvent.pointerDown(handle(), { clientX: 256, pointerId: 1, button: 0 });
+  // A little under its narrowest: open, at its narrowest.
   fireEvent.pointerMove(handle(), { clientX: 180, pointerId: 1 });
-  expect(aside().style.getPropertyValue("--side-column-width")).toBe("192px");
-  fireEvent.pointerCancel(handle(), { clientX: 180, pointerId: 1 });
   expect(aside().getAttribute("data-state")).toBe("open");
-  fireEvent.pointerDown(handle(), { clientX: 192, pointerId: 1, button: 0 });
-  fireEvent.pointerUp(handle(), { clientX: 20, pointerId: 1 });
+  expect(aside().style.getPropertyValue("--side-column-width")).toBe("192px");
+  // Nearer the strip's width (64): folded, while dragging; nearer nothing: hidden.
+  fireEvent.pointerMove(handle(), { clientX: 70, pointerId: 1 });
   expect(aside().getAttribute("data-state")).toBe("folded");
-  expect(JSON.parse(localStorage.getItem("local-width")!)).toBe(192);
+  fireEvent.pointerMove(handle(), { clientX: 10, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("hidden");
+  // Its border stays the same element all along, so the drag goes on.
+  fireEvent.pointerMove(handle(), { clientX: 70, pointerId: 1 });
+  fireEvent.pointerUp(handle(), { clientX: 70, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("folded");
+  expect(JSON.parse(localStorage.getItem("local-state-computer")!)).toBe("folded");
+  // Its width is kept for when it opens again.
+  expect(localStorage.getItem("local-width")).toBeNull();
+  // A cancelled drag keeps the state it had.
+  fireEvent.pointerDown(handle(), { clientX: 64, pointerId: 1, button: 0 });
+  fireEvent.pointerMove(handle(), { clientX: 300, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("open");
+  fireEvent.pointerCancel(handle(), { pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("folded");
+});
+
+test("folded, dragged wider it opens, or narrower it hides", () => {
+  column();
+  fireEvent.click(button("Fold"));
+  fireEvent.pointerDown(handle(), { clientX: 64, pointerId: 1, button: 0 });
+  fireEvent.pointerUp(handle(), { clientX: 300, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("open");
+  expect(JSON.parse(localStorage.getItem("local-width")!)).toBe(300);
+  fireEvent.click(button("Fold"));
+  fireEvent.pointerDown(handle(), { clientX: 64, pointerId: 1, button: 0 });
+  fireEvent.pointerUp(handle(), { clientX: 20, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("hidden");
+});
+
+test("hidden, a 16 pixel strip at the page's edge drags it back: folded at first, then open as the drag goes on", () => {
+  column();
+  fireEvent.click(button("Hide"));
+  const strip = handle();
+  expect(strip.getAttribute("tabindex")).toBe("-1");
+  expect(strip.getAttribute("aria-valuenow")).toBe("0");
+  fireEvent.pointerDown(strip, { clientX: 4, pointerId: 1, button: 0 });
+  fireEvent.pointerMove(strip, { clientX: 60, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("folded");
+  fireEvent.pointerMove(strip, { clientX: 160, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("open");
+  expect(aside().style.getPropertyValue("--side-column-width")).toBe("192px");
+  fireEvent.pointerUp(strip, { clientX: 264, pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("open");
+  expect(JSON.parse(localStorage.getItem("local-width")!)).toBe(260);
+  expect(handle().getAttribute("tabindex")).toBe("0");
 });
 
 test("at the end, and right to left, dragging away from the content widens it", () => {
@@ -167,6 +213,24 @@ test("at the end, and right to left, dragging away from the content widens it", 
   fireEvent.pointerDown(handle(), { clientX: 500, pointerId: 1, button: 0 });
   fireEvent.pointerUp(handle(), { clientX: 450, pointerId: 1 });
   expect(handle().getAttribute("aria-valuenow")).toBe("306");
+});
+
+test("by the keyboard, narrowed under its narrowest it folds; folded, widened it opens, and narrowed stays", () => {
+  column();
+  fireEvent.keyDown(handle(), { key: "Home" });
+  fireEvent.keyDown(handle(), { key: "ArrowLeft" });
+  expect(aside().getAttribute("data-state")).toBe("folded");
+  expect(document.activeElement === handle() || handle().getAttribute("tabindex") === "0").toBe(true);
+  fireEvent.keyDown(handle(), { key: "ArrowLeft" });
+  fireEvent.keyDown(handle(), { key: "Home" });
+  expect(aside().getAttribute("data-state")).toBe("folded");
+  fireEvent.keyDown(handle(), { key: "ArrowRight" });
+  expect(aside().getAttribute("data-state")).toBe("open");
+  expect(handle().getAttribute("aria-valuenow")).toBe("192");
+  // Folded, a double-click on its border does nothing.
+  fireEvent.click(button("Fold"));
+  fireEvent.doubleClick(handle());
+  expect(aside().getAttribute("data-state")).toBe("folded");
 });
 
 test("the keyboard resizes it from its border: arrows by 16, Home and End to the ends, Enter back", () => {
@@ -195,7 +259,7 @@ test("a double-click on its border gives it back its width", () => {
   expect(localStorage.getItem("local-width")).toBeNull();
 });
 
-test("on a phone, a floating button opens it in a drawer from its side, which a link tapped in it closes", () => {
+test("on a phone, its button below the header (not draggable) opens it in a drawer from its side, which a link tapped in it closes", () => {
   width = 320;
   column({
     icon: "menu",
@@ -206,15 +270,18 @@ test("on a phone, a floating button opens it in a drawer from its side, which a 
       </>
     ),
   });
-  const floating = screen.getByRole("button", { name: "Open Portfolio" });
-  expect(floating.getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(floating);
+  const opener = screen.getByRole("button", { name: "Open Portfolio" });
+  expect(opener.hasAttribute("data-square")).toBe(true);
+  expect(opener.getAttribute("title")).toBe("Open Portfolio");
+  expect(opener.getAttribute("aria-haspopup")).toBe("dialog");
+  expect(opener.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(opener);
   const drawer = screen.getByRole("dialog", { name: "Portfolio" });
   expect(drawer.closest("[data-edge]")?.getAttribute("data-edge") ?? drawer.getAttribute("data-edge")).toBe("start");
   fireEvent.click(within(drawer).getByText("Not a Link"));
   expect(screen.queryByRole("dialog", { name: "Portfolio" })).not.toBeNull();
   fireEvent.click(within(drawer).getByRole("link", { name: "All Projects" }));
-  expect(floating.getAttribute("aria-expanded")).toBe("false");
+  expect(opener.getAttribute("aria-expanded")).toBe("false");
 }, 10_000);
 
 test("the drawer's close button closes it, and widening the screen does too", () => {
@@ -233,8 +300,7 @@ test("the drawer's close button closes it, and widening the screen does too", ()
 
 test("on a phone by its edge: a drag in from the screen's end edge opens it; a short one or outward does not", () => {
   width = 320;
-  const { container } = column({ side: "end", phone: "edge" });
-  expect(screen.queryByRole("button", { name: "Open Portfolio", hidden: false })).not.toBeNull();
+  const { container } = column({ side: "end" });
   const edge = container.ownerDocument.querySelector<HTMLElement>("[data-side-column-edge]")!;
   fireEvent.pointerMove(edge, { clientX: 200, pointerId: 1 });
   fireEvent.pointerDown(edge, { clientX: 316, pointerId: 1, button: 0 });
@@ -248,24 +314,45 @@ test("on a phone by its edge: a drag in from the screen's end edge opens it; a s
   fireEvent.pointerCancel(edge, { pointerId: 1 });
 });
 
-test("by its edge, right to left, a drag in goes the other way; its hidden button opens it for the keyboard", () => {
+test("at the start, its edge is the start one: a drag in from it goes toward the end; right to left, the other way", () => {
   width = 320;
-  document.documentElement.setAttribute("dir", "rtl");
-  const { container } = column({ side: "end", phone: "edge" });
-  const edge = container.ownerDocument.querySelector<HTMLElement>("[data-side-column-edge]")!;
-  fireEvent.pointerDown(edge, { clientX: 4, pointerId: 1, button: 2 });
-  fireEvent.pointerMove(edge, { clientX: 60, pointerId: 1 });
+  const { container, unmount } = column({ side: "start" });
+  const edge = () => container.ownerDocument.querySelector<HTMLElement>("[data-side-column-edge]")!;
+  fireEvent.pointerDown(edge(), { clientX: 4, pointerId: 1, button: 2 });
+  fireEvent.pointerMove(edge(), { clientX: 60, pointerId: 1 });
   expect(screen.queryByRole("dialog", { name: "Portfolio" })).toBeNull();
-  fireEvent.pointerDown(edge, { clientX: 4, pointerId: 1, button: 0 });
-  fireEvent.pointerMove(edge, { clientX: 60, pointerId: 1 });
+  fireEvent.pointerDown(edge(), { clientX: 4, pointerId: 1, button: 0 });
+  fireEvent.pointerMove(edge(), { clientX: 60, pointerId: 1 });
   expect(screen.getByRole("dialog", { name: "Portfolio" })).toBeTruthy();
-  fireEvent.click(within(screen.getByRole("dialog", { name: "Portfolio" })).getByRole("button", { name: "Close" }));
-  fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
+  unmount();
+  document.documentElement.setAttribute("dir", "rtl");
+  const again = column({ side: "start" });
+  const rightEdge = again.container.ownerDocument.querySelector<HTMLElement>("[data-side-column-edge]")!;
+  fireEvent.pointerDown(rightEdge, { clientX: 316, pointerId: 1, button: 0 });
+  fireEvent.pointerMove(rightEdge, { clientX: 280, pointerId: 1 });
   expect(screen.getByRole("dialog", { name: "Portfolio" })).toBeTruthy();
+});
+
+test("its style: the phone's button fixed below the header, 16 in from its side, following the header as it hides", () => {
+  const sheet = compiledStyle("side-column");
+  expect(sheet).toMatch(
+    /\.opener \{[^}]*position: fixed;[^}]*inset-block-start: calc\(var\(--application-header-offset, 0px\) \+ var\(--scale-16\)\);/,
+  );
+  expect(sheet).toMatch(/\.column\[data-side=start\] ~ \.opener \{\s*inset-inline-start: var\(--scale-16\);/);
+  expect(sheet).toMatch(/\.column\[data-side=end\] ~ \.opener \{\s*inset-inline-end: var\(--scale-16\);/);
+  // Hidden, its border is a 16 wide strip at the page's edge, inside it.
+  expect(sheet).toMatch(/\.column\[data-state=hidden\] \.handle \{[^}]*inline-size: var\(--scale-16\);/);
 });
 
 test("a width remembered from before shows once the page runs", () => {
   localStorage.setItem("local-width", "300");
   column();
   expect(aside().style.getPropertyValue("--side-column-width")).toBe("300px");
+});
+
+test("a title that isn't words shows as it is; a cancel with no drag does nothing", () => {
+  column({ title: <strong>Bold Title</strong> });
+  expect(within(aside()).getByText("Bold Title").tagName).toBe("STRONG");
+  fireEvent.pointerCancel(handle(), { pointerId: 1 });
+  expect(aside().getAttribute("data-state")).toBe("open");
 });

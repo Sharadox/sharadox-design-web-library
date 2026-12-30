@@ -33,7 +33,7 @@ const LOOK = { variant: "transparent", size: 32 } as const;
 
 /**
  * The site's global navigation, in its header's middle: a row of 32 transparent buttons, the page shown's (or its
- * parent's, unless `exact`) chosen and `aria-current`, and dropdowns (`items`) whose button opens a panel of their
+ * parent's, unless `exact`) chosen and `aria-current`, and dropdowns (`items`) whose button (its words, then a chevron, 8 apart) opens a panel of their
  * pages (`Popover`), marked while one of them is shown; a page chosen there closes it. `vertical`, for a phone's menu,
  * it is a list instead, each dropdown a group of its pages under its label.
  *
@@ -52,11 +52,13 @@ export function GlobalNavigation({
   const id = useId();
   const page = (link: GlobalNavigationLink, onClick?: () => void) => {
     const current = isCurrentPath(link, path);
+    // In a list (a phone's menu, a dropdown's panel) its words line up at their start; in the row, centered.
+    const along = orientation === "vertical" || onClick ? "start" : "center";
     return (
       <Button
         {...LOOK}
-        justify={orientation === "vertical" ? "start" : "center"}
-        textAlign={orientation === "vertical" ? "start" : "center"}
+        justify={along}
+        textAlign={along}
         href={link.href}
         chosen={current}
         {...(current && { "aria-current": "page" as const })}
@@ -92,8 +94,9 @@ export function GlobalNavigation({
                 padding={8}
                 gap={8}
                 trigger={
-                  <Button {...LOOK} chosen={holds(item)} suffix={<Icon name="chevron-down" />}>
+                  <Button {...LOOK} chosen={holds(item)}>
                     {item.label}
+                    <Icon name="chevron-down" />
                   </Button>
                 }
               >

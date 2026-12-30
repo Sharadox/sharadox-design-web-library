@@ -1,6 +1,7 @@
 "use client";
 import {
   cloneElement,
+  useContext,
   useEffect,
   useId,
   useRef,
@@ -11,6 +12,7 @@ import {
 } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties } from "@sharadox/sharadox-design-web-library/box";
+import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
 import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
 import { focusableElements } from "@sharadox/sharadox-design-web-library/focusable";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
@@ -20,8 +22,10 @@ import styles from "./index.module.scss";
 
 /**
  * A panel anchored to any trigger (a button, a link, an avatar…): anything in it, in the browser's top layer, so no
- * ancestor that scrolls or clips can cut it, anywhere around its trigger (`horizontal`, `vertical`; below, its start
- * edge on the trigger's, by default), flipping to the other side when there is no room. The base other floating panels
+ * ancestor that scrolls or clips can cut it, anywhere around its trigger (`horizontal`, `vertical`; below and centered
+ * on it by default, 8 away, or the gap the piece around it sets with `--floating-gap`: a header's 16), flipping to the
+ * other side when there is no room, and moved only as far as needed to stay 16 from the screen's edges. Its buttons
+ * line their words up at their start, as in every dropdown (`ButtonDefault`; one's own alignment wins). The base other floating panels
  * build on.
  *
  * A press on its trigger opens it (or closes it); it can also be `open` by the caller's decision (`onOpenChange` asks
@@ -52,10 +56,12 @@ export function Popover({
   defaultOpen = false,
   onOpenChange,
   modal = false,
-  horizontal = "aligned",
+  horizontal = "center",
   vertical = "end",
   ...base
 }: PopoverProperties) {
+  // Its buttons line their words up at their start, over the defaults of the piece around it.
+  const buttonDefault = { ...useContext(ButtonDefault), justify: "start", textAlign: "start" } as const;
   const [own, setOwn] = useState(defaultOpen);
   const open = given ?? own;
   const id = useId();
@@ -184,7 +190,9 @@ export function Popover({
           backgroundColor={floatingBackgroundColor(look)}
           ref={panel}
         >
-          {typeof children === "function" ? children({ close }) : children}
+          <ButtonDefault.Provider value={buttonDefault}>
+            {typeof children === "function" ? children({ close }) : children}
+          </ButtonDefault.Provider>
         </Box>
       )}
     </span>

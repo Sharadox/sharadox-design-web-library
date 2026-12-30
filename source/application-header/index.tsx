@@ -11,8 +11,10 @@ const SCROLL_THRESHOLD = 8;
 
 /**
  * The application's header, sticky at the top of the screen and as wide as it, its line under it: the owner's logotype
- * at its start, the global navigation after it, and its icon buttons at its end. It hides as the page scrolls down past
- * it and shows again as soon as it scrolls up (never while something in it is open: a dropdown, the menu), and tells
+ * at its start, the global navigation after it, and its icon buttons at its end, 16 apart. It hides as the page scrolls
+ * down past it and shows again as soon as it scrolls up (never while something in it is open: a dropdown, the menu;
+ * never at all with `hideOnScroll={false}`, a visitor's setting). Its dropdowns open 16 under their buttons
+ * (`--floating-gap`), their box on its line. It tells
  * what sits under it on the root: `--application-header-offset` (its height while shown, 0 while hidden, which sticky
  * columns follow) and `--application-header-block-size` (its height). On a phone (under 768 pixels) the navigation
  * leaves it: its end's buttons stay, followed by a menu button opening `menu` under it, which closes on Escape, on any
@@ -29,11 +31,14 @@ export function ApplicationHeader({
   menu,
   menuLabel,
   closeLabel,
+  hideOnScroll = true,
   className,
 }: ApplicationHeaderProperties) {
   const id = useId();
   const phone = useMenu({ wide: "(min-width: 768px)", id });
   const [hidden, setHidden] = useState(false);
+  // Told not to hide on scroll, a hidden header shows at once.
+  if (hidden && !hideOnScroll) setHidden(false);
   const element = useRef<HTMLElement>(null);
   // Its height on the root, measured again as it changes; 0 as the offset while hidden.
   useEffect(() => {
@@ -51,6 +56,7 @@ export function ApplicationHeader({
   }, [hidden]);
   // Down past it hides it, up shows it; something open in it keeps it.
   useEffect(() => {
+    if (!hideOnScroll) return;
     let last = scrollY;
     const scrolled = () => {
       const now = scrollY;
@@ -64,7 +70,7 @@ export function ApplicationHeader({
     };
     addEventListener("scroll", scrolled, { passive: true });
     return () => removeEventListener("scroll", scrolled);
-  }, []);
+  }, [hideOnScroll]);
   return (
     <header
       ref={element}
