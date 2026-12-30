@@ -139,3 +139,10 @@ test("its style: its sections 16 apart in 16 of padding; its dropdowns 16 under 
   expect(sheet).toMatch(/\.row \{[^}]*gap: var\(--scale-16\);[^}]*padding: var\(--scale-16\);/);
   expect(sheet).toMatch(/\.header \{[^}]*--floating-gap: var\(--scale-16\);/);
 });
+
+test("on the narrowest phones (under 360) its sections are 8 apart and its end's buttons 4, so a 32 logotype still fits", () => {
+  const sheet = compiledStyle("application-header");
+  expect(sheet).toMatch(
+    /@media \(max-width: 359\.98px\) \{\s*\.row \{\s*gap: var\(--scale-8\);\s*\}\s*\.end \{\s*gap: var\(--scale-4\);\s*\}/,
+  );
+});

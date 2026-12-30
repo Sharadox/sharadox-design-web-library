@@ -46,6 +46,18 @@
   margin-inline-start: auto;
 }
 
+// On the narrowest phones (320 wide), its sections come 8 apart and its end's buttons 4, so a 32 high logotype and four
+// buttons still fit inside its 16 of padding.
+@media (max-width: 359.98px) {
+  .row {
+    gap: var(--scale-8);
+  }
+
+  .end {
+    gap: var(--scale-4);
+  }
+}
+
 // On a phone the navigation leaves the row for the menu; from 768 the menu button leaves.
 @media (max-width: 767.98px) {
   .navigation {

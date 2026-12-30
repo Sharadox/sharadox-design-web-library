@@ -203,3 +203,9 @@ test("the keyboard's focus ring circles the track, outside it, in the focus colo
     /:focus-visible > :where\(\.track\) \{\s*outline: var\(--focus-thickness\) solid var\(--focus-color\);\s*outline-offset: var\(--focus-offset\);/,
   );
 });
+
+test("the knob is painted inside the switch, so the box's own (zero-weight) background never wins over it", () => {
+  expect(compiledStyle("switch")).toMatch(
+    /:where\(\.switch\) \.knob \{[^}]*border-radius: var\(--corner-radius\);[^}]*background: currentcolor;/,
+  );
+});
