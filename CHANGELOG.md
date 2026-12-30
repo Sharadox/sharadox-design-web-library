@@ -14,6 +14,8 @@ phones from a draggable `FloatingButton` or the screen's edge), `LocalNavigation
 `PageOutline` (On This Page), `CommunicationMenu` with `useBrowserCommunications`, and `useRememberedValue`. Its
 dependencies move to released versions.
 
+Its third round: the wrapper is back without boxing the page: `ApplicationHeader`'s row, `ApplicationLayout`'s footer contents and `ApplicationBody` (its columns and content) are each wrapped at `--wrapper-width` (1280, padding included), their lines still edge to edge; `ApplicationBody` takes `fullScreen`; the header keeps its 16 gaps on every screen.
+
 Its second round: popovers and menus open below their button, centered on it, 8 away (a header's 16, through
 `--floating-gap`) and 16 from the screen's edges, and a popover's buttons line their words up at their start; an icon
 button shows its name in the browser's own tip; `TruncatedText` shows cut words whole in a tip; `IconChoice` (and

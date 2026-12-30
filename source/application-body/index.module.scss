@@ -1,9 +1,25 @@
 // Its columns side by side, as tall as the tallest (so their lines run its whole height); the content fills the rest.
+// Wrapped: at most the wrapper's width, centered, its columns' and content's own 16 of padding inside it, so they line
+// up with the header's start and end.
 .body {
+  box-sizing: border-box;
   display: flex;
   flex: 1 0 auto;
   align-items: stretch;
+  inline-size: 100%;
+  max-inline-size: var(--wrapper-width);
   min-inline-size: 0;
+  margin-inline: auto;
+}
+
+// Full screen: as wide as the screen; each part of its content wraps its own contents (its lines and background still
+// edge to edge), unless itself marked full screen (`data-full-screen`), then as wide as the content.
+.body[data-full-screen] {
+  max-inline-size: none;
+}
+
+.body[data-full-screen] > .content > :where(:not([data-full-screen])) {
+  padding-inline: max(0px, (100% - var(--wrapper-width) + 2 * var(--wrapper-padding)) / 2);
 }
 
 .content {
