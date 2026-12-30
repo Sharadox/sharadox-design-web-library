@@ -18,9 +18,14 @@
   translate: 0 -100%;
 }
 
-// Its row, 16 in from every edge: the start, the navigation filling the middle from the start, the end; 16 apart.
+// Its row, wrapped (at most the wrapper's width, its 16 of padding inside, centered: its line still runs edge to edge),
+// 16 in from every edge: the start, the navigation filling the middle from the start, the end; 16 apart.
 .row {
+  box-sizing: border-box;
   display: flex;
+  inline-size: 100%;
+  max-inline-size: var(--wrapper-width);
+  margin-inline: auto;
   align-items: center;
   gap: var(--scale-16);
   padding: var(--scale-16);
@@ -44,18 +49,6 @@
 
 .end {
   margin-inline-start: auto;
-}
-
-// On the narrowest phones (320 wide), its sections come 8 apart and its end's buttons 4, so a 32 high logotype and four
-// buttons still fit inside its 16 of padding.
-@media (max-width: 359.98px) {
-  .row {
-    gap: var(--scale-8);
-  }
-
-  .end {
-    gap: var(--scale-4);
-  }
 }
 
 // On a phone the navigation leaves the row for the menu; from 768 the menu button leaves.

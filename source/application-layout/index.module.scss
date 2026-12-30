@@ -19,5 +19,7 @@
   align-items: stretch;
   gap: var(--scale-8);
   padding: var(--scale-16);
+  // Its line runs edge to edge; its contents are wrapped, 16 inside the wrapper's edges.
+  padding-inline: max(var(--scale-16), (100% - var(--wrapper-width)) / 2 + var(--scale-16));
   border-block-start: var(--line-thickness) var(--line-style) var(--foreground-border-color);
 }

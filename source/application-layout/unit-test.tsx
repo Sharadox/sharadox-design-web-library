@@ -1,3 +1,4 @@
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
 import { ApplicationLayout } from "@sharadox/sharadox-design-web-library/application-layout";
@@ -29,4 +30,11 @@ test("nothing before or after when none is given", () => {
     </ApplicationLayout>,
   );
   expect(container.firstElementChild!.children).toHaveLength(3);
+});
+
+test("its footer's line runs edge to edge; its contents are wrapped, 16 inside the wrapper's edges", () => {
+  const sheet = compiledStyle("application-layout");
+  expect(sheet).toMatch(
+    /\.footer \{[^}]*padding-inline: max\(var\(--scale-16\), \(100% - var\(--wrapper-width\)\) \/ 2 \+ var\(--scale-16\)\);/,
+  );
 });

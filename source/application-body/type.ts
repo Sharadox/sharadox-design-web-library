@@ -11,5 +11,10 @@ export interface ApplicationBodyProperties {
    */
   as?: "main" | "div";
   children: ReactNode;
+  /**
+   * As wide as the screen instead of wrapped: each part of its content wraps its own contents, unless it is marked
+   * `data-full-screen` (then as wide as the content, less its padding). Off by default.
+   */
+  fullScreen?: boolean;
   className?: string;
 }
