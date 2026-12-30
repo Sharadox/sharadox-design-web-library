@@ -92,3 +92,15 @@ test("a new key reads that key's value", () => {
   rerender({ key: "b" });
   expect(result.current.value).toBe(2);
 });
+
+test("another use of the same key on the page changes with it; another key's doesn't", () => {
+  const first = renderHook(() => useRememberedValue("hide", true));
+  const second = renderHook(() => useRememberedValue("hide", true));
+  const other = renderHook(() => useRememberedValue("other", true));
+  act(() => first.result.current.set(false));
+  expect(second.result.current.value).toBe(false);
+  expect(other.result.current.value).toBe(true);
+  act(() => second.result.current.forget());
+  expect(first.result.current.value).toBe(true);
+  expect(first.result.current.remembered).toBe(false);
+});
