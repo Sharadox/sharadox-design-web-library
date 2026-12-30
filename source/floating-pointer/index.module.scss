@@ -1,0 +1,53 @@
+@use "presence";
+
+// In the top layer by its panel, at the place its script gives (left and top), over the browser's popover defaults: a
+// box 16 wide and 8 tall cutting the shape to its upper half, turned toward its button; it comes and goes with its
+// panel, fading.
+.pointer {
+  position: fixed;
+  z-index: 20;
+  inset: auto;
+  box-sizing: border-box;
+  inline-size: var(--scale-16);
+  block-size: var(--scale-8);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  pointer-events: none;
+
+  @include presence.presence;
+}
+
+// Its tip up when it sits on the panel's top edge; turned for the others.
+.pointer[data-side="bottom"] {
+  rotate: 180deg;
+}
+
+.pointer[data-side="left"] {
+  rotate: -90deg;
+}
+
+.pointer[data-side="right"] {
+  rotate: 90deg;
+}
+
+// No edge faces the button (the panel covers it): nothing to show.
+.pointer[data-side="none"] {
+  visibility: hidden;
+}
+
+// A square turned 45 degrees, its middle on the box's bottom edge, so its upper half is a triangle 16 wide and 8 tall
+// (each side 8√2), in the panel's line color, its tip (the square's top left corner, once turned) rounded as the
+// corner style says: none square, a little rounded, more circle.
+.shape {
+  position: absolute;
+  inset-block-start: calc(var(--scale-8) - var(--scale-8) / 1.414214);
+  left: calc(var(--scale-8) - var(--scale-8) / 1.414214);
+  inline-size: calc(var(--scale-16) / 1.414214);
+  block-size: calc(var(--scale-16) / 1.414214);
+  background: var(--floating-pointer-color);
+  border-top-left-radius: min(var(--floating-pointer-corner, var(--corner-radius)) / 2, var(--scale-4));
+  rotate: 45deg;
+}

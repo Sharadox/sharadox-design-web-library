@@ -1,4 +1,15 @@
-// Sticky at the top, as wide as the screen, on the page's background, its straight line under it; sliding up out of
+@use "bar-surface";
+
+// The floating surface: the page's color at its pressed tint's alpha mirrored (opaque transparency: 15% becomes 85%),
+// what is behind blurred; the same as every other floating piece's.
+@mixin floating-surface {
+  background: rgb(
+    var(--background-background-color-rgb) / calc(100% - var(--background-transparent-active-color-rgb-alpha))
+  );
+  @include bar-surface.glass;
+}
+
+// Sticky at the top, as wide as the screen, on the floating surface, its straight line under it; sliding up out of
 // sight while hidden.
 .header {
   position: sticky;
@@ -7,11 +18,21 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  background: var(--background-color);
   border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
   transition: translate var(--duration) var(--easing);
   // Its dropdowns open 16 under their buttons: their box starts on its line.
   --floating-gap: var(--scale-16);
+}
+
+// Its surface, drawn under its content: a blur on the header itself would make it hold its fixed menu, which then
+// could not fill the screen.
+.header::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  @include floating-surface;
 }
 
 .header[data-hidden] {
@@ -65,21 +86,51 @@
   }
 }
 
-// The phone's menu: under the row, its line between them, 16 in, filling what's left of the screen and scrolling.
+// The phone's menu: the whole screen under the header (whose line is above it), over everything on the page, on the
+// floating surface, 16 in, scrolling when long.
 .menu {
+  position: fixed;
+  z-index: 1;
+  inset: var(--application-header-block-size, 65px) 0 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--scale-8);
-  max-block-size: calc(100dvh - var(--application-header-block-size, 65px));
   padding: var(--scale-16);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-block-start: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  @include floating-surface;
+}
+
+// The menu button's icon goes out shrinking and fading, then the other comes in the same way back.
+.toggle[data-icon-swap="out"] svg {
+  animation: icon-swap-out var(--quick-duration) var(--leaving-easing) both;
+}
+
+.toggle[data-icon-swap="in"] svg {
+  animation: icon-swap-in var(--quick-duration) var(--easing) both;
+}
+
+@keyframes icon-swap-out {
+  to {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+@keyframes icon-swap-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .header {
     transition: none;
+  }
+
+  .toggle[data-icon-swap] svg {
+    animation: none;
   }
 }

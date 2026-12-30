@@ -1,3 +1,4 @@
+@use "presence";
 // Not in the page on a phone: a drawer holds its content there. Beside the content from 768, as wide as it was dragged,
 // parted from the content by a straight line (the interface's line style, in the foreground's border color) that runs
 // the whole height of the page's row.
@@ -196,11 +197,15 @@
 
 // The button opening it on a phone: fixed below the header (moving up with it as it hides), 16 in from the screen's
 // top start (or end, on its side).
+// It pops in as it comes, and out the same way as it goes.
 .opener {
   position: fixed;
   z-index: 30;
   inset-block-start: calc(var(--application-header-offset, 0px) + var(--scale-16));
   transition: inset-block-start var(--duration) var(--easing);
+  --presence-scale: 0.5;
+
+  @include presence.presence;
 }
 
 .column[data-side="start"] ~ .opener {

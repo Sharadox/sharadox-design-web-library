@@ -1,4 +1,4 @@
-// The rows fill the column, 8 apart, their words from the start, one line each (cut with an ellipsis).
+// Its rows fill the column (`useSubmenuNavigation` draws them); folded, the strip centers them.
 .root,
 .strip {
   display: flex;
@@ -8,79 +8,4 @@
 
 .strip {
   align-items: center;
-}
-
-.menu,
-.foldedMenu {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--scale-8);
-}
-
-.foldedMenu {
-  align-items: center;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--scale-8);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.foldedMenu .list {
-  align-items: center;
-}
-
-.item {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-// A submenu slides in the reading direction: forward from the end, back from the start (the other way round in
-// right-to-left text).
-.menu,
-.foldedMenu {
-  --local-navigation-reading: 1;
-}
-
-.menu:dir(rtl),
-.foldedMenu:dir(rtl) {
-  --local-navigation-reading: -1;
-}
-
-.menu[data-move="forward"],
-.foldedMenu[data-move="forward"] {
-  animation: local-navigation-forward var(--duration) var(--easing);
-}
-
-.menu[data-move="back"],
-.foldedMenu[data-move="back"] {
-  animation: local-navigation-back var(--duration) var(--easing);
-}
-
-@keyframes local-navigation-forward {
-  from {
-    opacity: 0;
-    translate: calc(var(--local-navigation-reading) * var(--scale-32)) 0;
-  }
-}
-
-@keyframes local-navigation-back {
-  from {
-    opacity: 0;
-    translate: calc(var(--local-navigation-reading) * -1 * var(--scale-32)) 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .menu[data-move],
-  .foldedMenu[data-move] {
-    animation: none;
-  }
 }

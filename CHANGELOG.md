@@ -14,6 +14,8 @@ phones from a draggable `FloatingButton` or the screen's edge), `LocalNavigation
 `PageOutline` (On This Page), `CommunicationMenu` with `useBrowserCommunications`, and `useRememberedValue`. Its
 dependencies move to released versions.
 
+Its fourth round: `ApplicationHeader` hides and shows only after 16 pixels of travel one way (a shaking scrollbar drag no longer makes it flicker), sits on the floating surface (the page's color, mostly opaque, blurred behind), and its phone menu fills the screen under it, holding the page still with its scrollbar's room kept, its button's three bars swapping to a cross (out, then in); `GlobalNavigation`'s vertical rows are a local navigation's, its dropdowns `>` submenus with a back button (`backLabel`), through the new `useSubmenuNavigation`; dropdowns (`Popover`, `Menu`, `NotificationBell`) get a pointer aiming at their button (`FloatingPointer`, `floatingPointerPlace`; `pointer={false}` leaves it out); an `Indicator` pops out when its count reaches 0; `SideColumn`'s phone button is three bars and pops in and out; `SideMenu` follows the header as it hides.
+
 Its third round: the wrapper is back without boxing the page: `ApplicationHeader`'s row, `ApplicationLayout`'s footer contents and `ApplicationBody` (its columns and content) are each wrapped at `--wrapper-width` (1280, padding included), their lines still edge to edge; `ApplicationBody` takes `fullScreen`; the header keeps its 16 gaps on every screen.
 
 Its second round: popovers and menus open below their button, centered on it, 8 away (a header's 16, through

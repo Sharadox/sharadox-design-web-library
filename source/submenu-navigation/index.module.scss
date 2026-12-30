@@ -1,0 +1,76 @@
+// The rows fill their place, 8 apart, their words from the start, one line each (cut with an ellipsis); folded, each
+// alone, centered.
+.menu,
+.foldedMenu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+}
+
+.foldedMenu {
+  align-items: center;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.foldedMenu .list {
+  align-items: center;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+// A submenu slides in the reading direction: forward from the end, back from the start (the other way round in
+// right-to-left text).
+.menu,
+.foldedMenu {
+  --submenu-navigation-reading: 1;
+}
+
+.menu:dir(rtl),
+.foldedMenu:dir(rtl) {
+  --submenu-navigation-reading: -1;
+}
+
+.menu[data-move="forward"],
+.foldedMenu[data-move="forward"] {
+  animation: submenu-navigation-forward var(--duration) var(--easing);
+}
+
+.menu[data-move="back"],
+.foldedMenu[data-move="back"] {
+  animation: submenu-navigation-back var(--duration) var(--easing);
+}
+
+@keyframes submenu-navigation-forward {
+  from {
+    opacity: 0;
+    translate: calc(var(--submenu-navigation-reading) * var(--scale-32)) 0;
+  }
+}
+
+@keyframes submenu-navigation-back {
+  from {
+    opacity: 0;
+    translate: calc(var(--submenu-navigation-reading) * -1 * var(--scale-32)) 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu[data-move],
+  .foldedMenu[data-move] {
+    animation: none;
+  }
+}

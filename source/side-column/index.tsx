@@ -11,6 +11,7 @@ import {
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { Drawer } from "@sharadox/sharadox-design-web-library/drawer";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import { useRememberedValue } from "@sharadox/sharadox-design-web-library/remembered-value";
 import { TruncatedText } from "@sharadox/sharadox-design-web-library/truncated-text";
 import type {
@@ -105,9 +106,10 @@ export function snapWidth(width: number, minimumWidth: number, maximumWidth: num
  * on a tablet), right from the first paint.
  *
  * On a phone (under 768 pixels) it leaves the page: a drawer from its side holds its content, opened by a 32 square
- * button fixed below the header at the top start (or end) of the screen, which moves up with the header as it hides,
- * or by dragging a finger in from the screen's edge on its side; a link tapped in it closes it, and so does the screen
- * widening.
+ * button (three bars, whatever `icon` says) fixed below the header at the top start (or end) of the screen, which
+ * moves up with the header as it hides and pops in as it comes (once the page runs, already below the header) and out
+ * as it goes, or by dragging a finger in from the screen's edge on its side; a link tapped in it closes it, and so does
+ * the screen widening.
  *
  * @example
  * <SideColumn side="end" label="On This Page" storageKey="page-outline" defaultStates={{ tablet: "hidden" }} words={words}>
@@ -224,6 +226,8 @@ export function SideColumn({
   };
   const edgeRelease = () => (edge.current = undefined);
   const openLabel = `${words.open} ${label}`;
+  // The phone's button, once the page runs on a phone (the header measured, so it comes in already below it).
+  const opener = usePresence(range === "phone");
   const foldIcon = side === "start" ? "chevron-double-start" : "chevron-double-end";
   const unfoldIcon = side === "start" ? "chevron-double-end" : "chevron-double-start";
   const shownTitle = title ?? label;
@@ -324,19 +328,23 @@ export function SideColumn({
         onPointerUp={edgeRelease}
         onPointerCancel={edgeRelease}
       />
-      <Button
-        square
-        variant="outlined"
-        size={32}
-        icon={icon}
-        backgroundColor="background"
-        opaqueTransparency
-        aria-label={openLabel}
-        aria-haspopup="dialog"
-        aria-expanded={drawer}
-        className={classNames(styles.phone, styles.opener)}
-        onClick={() => setDrawer(true)}
-      />
+      {opener.present && (
+        <Button
+          square
+          variant="outlined"
+          size={32}
+          icon="menu"
+          backgroundColor="background"
+          opaqueTransparency
+          aria-label={openLabel}
+          aria-haspopup="dialog"
+          aria-expanded={drawer}
+          className={classNames(styles.phone, styles.opener)}
+          {...(opener.leaving && { "data-leaving": "" })}
+          onAnimationEnd={opener.onAnimationEnd}
+          onClick={() => setDrawer(true)}
+        />
+      )}
       {range === "phone" && (
         <Drawer open={drawer} onClose={() => setDrawer(false)} title={label} closeLabel={words.close} edge={side}>
           {/* A link tapped in it closes it: the page it leads to shows. */}

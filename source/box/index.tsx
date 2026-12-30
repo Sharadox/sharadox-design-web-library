@@ -286,8 +286,8 @@ export function Box(properties: BoxProperties) {
   );
   const inside = glowBoundary === "inside" && glow;
   // An indicator over the box, last: the box's color style, corner, line and glass, then its own; a void element
-  // holds none.
-  const mark = indicator && !VOID_ELEMENTS.has(Element as string) && (
+  // holds none. Turned `false`, one shown before leaves the way it came (a count of none).
+  const mark = indicator !== undefined && !VOID_ELEMENTS.has(Element as string) && (
     <Indicator
       {...defined({
         colorStyle: look.colorStyle,
@@ -295,7 +295,7 @@ export function Box(properties: BoxProperties) {
         line: look.line,
         glass: properties.glass,
       })}
-      {...(indicator === true ? {} : indicator)}
+      {...(indicator === true ? {} : indicator === false ? { count: 0 } : indicator)}
     />
   );
   const onClick = element.onClick as ((event: MouseEvent<HTMLElement>) => void) | undefined;

@@ -46,6 +46,8 @@ export interface NotificationBellProperties extends Omit<
   locale?: string;
   /** The panel (a dialog beside the button, in its look, active). */
   panel?: PartProperties;
+  /** Its panel's pointer, aiming at the bell while open (`FloatingPointer`): on by default. */
+  pointer?: boolean;
   /** The panel's header: its title and its buttons (`space-between`, wrapping). */
   header?: PartProperties;
   /**

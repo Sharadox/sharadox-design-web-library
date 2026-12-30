@@ -401,3 +401,14 @@ test("filled, its panel fills in its own color, ignoring a background color pass
   fireEvent.click(bell());
   expect(panel().getAttribute("data-background-color")).toBe("red");
 });
+
+test("open, a pointer aims from its panel at the bell, right before the panel; `pointer={false}` leaves it out", () => {
+  render(<Bell />);
+  expect(document.querySelector("[data-floating-pointer]")).toBeNull();
+  fireEvent.click(bell());
+  expect(document.querySelector("[data-floating-pointer]")!.nextElementSibling).toBe(panel());
+  cleanup();
+  render(<Bell pointer={false} />);
+  fireEvent.click(bell());
+  expect(document.querySelector("[data-floating-pointer]")).toBeNull();
+});

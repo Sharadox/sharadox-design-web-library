@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { SideColumn, screenRange } from "@sharadox/sharadox-design-web-library/side-column";
 import type { SideColumnProperties } from "@sharadox/sharadox-design-web-library/side-column/type";
 import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
@@ -331,6 +332,22 @@ test("at the start, its edge is the start one: a drag in from it goes toward the
   fireEvent.pointerDown(rightEdge, { clientX: 316, pointerId: 1, button: 0 });
   fireEvent.pointerMove(rightEdge, { clientX: 280, pointerId: 1 });
   expect(screen.getByRole("dialog", { name: "Portfolio" })).toBeTruthy();
+});
+
+test("on a phone its button is three bars, whatever the column's icon, and pops in as it comes (out as it goes)", () => {
+  width = 320;
+  column({ icon: "align-end" });
+  const opener = screen.getByRole("button", { name: "Open Portfolio" });
+  const { container } = render(<Icon name="menu" />);
+  expect(opener.querySelector("svg")!.innerHTML).toBe(container.querySelector("svg")!.innerHTML);
+  // Widening the screen, it leaves the way it came, then goes.
+  resize(1000);
+  const leaving = screen.getByRole("button", { name: "Open Portfolio", hidden: true });
+  expect(leaving.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(leaving);
+  expect(screen.queryByRole("button", { name: "Open Portfolio", hidden: true })).toBeNull();
+  const sheet = compiledStyle("side-column");
+  expect(sheet).toMatch(/\.opener \{[^}]*--presence-scale: 0\.5;[^}]*animation: presence-in/);
 });
 
 test("its style: the phone's button fixed below the header, 16 in from its side, following the header as it hides", () => {
