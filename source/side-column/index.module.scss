@@ -1,5 +1,3 @@
-@use "visually-hidden";
-
 // Not in the page on a phone: a drawer holds its content there. Beside the content from 768, as wide as it was dragged,
 // parted from the content by a straight line (the interface's line style, in the foreground's border color) that runs
 // the whole height of the page's row.
@@ -82,16 +80,15 @@
   gap: var(--scale-8);
 }
 
+// Its title fills the row, cut with an ellipsis when it doesn't fit.
 .title {
   flex: 1 1 auto;
   min-inline-size: 0;
-  overflow: hidden;
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-// The button bringing a hidden column back: sticky under the header, 16 into the content from the column's place.
+// The button bringing a hidden column back: sticky below the header, 16 into the content from the column's place (the
+// page's top start, or end).
 .hidden {
   position: sticky;
   z-index: 2;
@@ -154,6 +151,24 @@
   outline-offset: 0;
 }
 
+// Hidden, its border is a 16 wide strip at the page's edge, inside it, the whole height of the column: dragging from
+// it brings the column back.
+.column[data-state="hidden"] .handle {
+  inline-size: var(--scale-16);
+}
+
+.column[data-side="start"][data-state="hidden"] .handle {
+  inset-inline: 0 auto;
+}
+
+.column[data-side="end"][data-state="hidden"] .handle {
+  inset-inline: auto 0;
+}
+
+.column[data-state="hidden"] .handle::after {
+  display: none;
+}
+
 // What reaches it on a phone only.
 @media (min-width: 768px) {
   .phone {
@@ -179,23 +194,21 @@
   inset-inline-end: 0;
 }
 
-// For the keyboard: out of sight until it has the focus, then over the edge's middle.
-.edgeButton {
+// The button opening it on a phone: fixed below the header (moving up with it as it hides), 16 in from the screen's
+// top start (or end, on its side).
+.opener {
   position: fixed;
   z-index: 30;
-  inset-block-end: var(--scale-16);
+  inset-block-start: calc(var(--application-header-offset, 0px) + var(--scale-16));
+  transition: inset-block-start var(--duration) var(--easing);
 }
 
-.column[data-side="start"] ~ .edgeButton {
+.column[data-side="start"] ~ .opener {
   inset-inline-start: var(--scale-16);
 }
 
-.column[data-side="end"] ~ .edgeButton {
+.column[data-side="end"] ~ .opener {
   inset-inline-end: var(--scale-16);
-}
-
-.edgeButton:not(:focus-visible) {
-  @include visually-hidden.visually-hidden;
 }
 
 .drawer {

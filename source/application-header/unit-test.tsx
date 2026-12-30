@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ApplicationHeader } from "@sharadox/sharadox-design-web-library/application-header";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 const root = document.documentElement;
 let observed: ResizeObserverCallback | undefined;
@@ -117,4 +118,31 @@ test("without a menu, no menu button; without a navigation or an end, none of th
   render(<ApplicationHeader start="Sharadox" />);
   expect(screen.queryByRole("button")).toBeNull();
   expect(offset()).toBe("65px");
+});
+
+test("told not to hide on scroll, it always shows; told again, it hides from the next scroll", () => {
+  const { rerender } = draw({ hideOnScroll: false });
+  scroll(400);
+  scroll(800);
+  expect(header().hasAttribute("data-hidden")).toBe(false);
+  expect(offset()).toBe("65px");
+  rerender(<ApplicationHeader start={<a href="/en">Sharadox</a>} hideOnScroll />);
+  scroll(1200);
+  expect(header().hasAttribute("data-hidden")).toBe(true);
+  // Hidden, then told not to hide: it shows at once.
+  rerender(<ApplicationHeader start={<a href="/en">Sharadox</a>} hideOnScroll={false} />);
+  expect(header().hasAttribute("data-hidden")).toBe(false);
+});
+
+test("its style: its sections 16 apart in 16 of padding; its dropdowns 16 under their buttons, on its line", () => {
+  const sheet = compiledStyle("application-header");
+  expect(sheet).toMatch(/\.row \{[^}]*gap: var\(--scale-16\);[^}]*padding: var\(--scale-16\);/);
+  expect(sheet).toMatch(/\.header \{[^}]*--floating-gap: var\(--scale-16\);/);
+});
+
+test("on the narrowest phones (under 360) its sections are 8 apart and its end's buttons 4, so a 32 logotype still fits", () => {
+  const sheet = compiledStyle("application-header");
+  expect(sheet).toMatch(
+    /@media \(max-width: 359\.98px\) \{\s*\.row \{\s*gap: var\(--scale-8\);\s*\}\s*\.end \{\s*gap: var\(--scale-4\);\s*\}/,
+  );
 });

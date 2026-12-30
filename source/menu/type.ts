@@ -53,7 +53,7 @@ export type MenuEntry = MenuItem | MenuSeparator | MenuGroup;
 export interface MenuProperties extends BaseProperties {
   /** What the menu holds, in order. */
   items: readonly MenuEntry[];
-  /** Where the menu sits across its button: `aligned` (its start edge on the button's, the default), `start` and `end` beside it, `center`, `left`, `right`. */
+  /** Where the menu sits across its button: `center` (centered on it, the default), `aligned` (its start edge on the button's), `start` and `end` beside it, `left`, `right`. */
   horizontal?: HorizontalPositionName | "aligned";
   /** Where it sits down its button: `end` (below, the default), `start` (above), `center`. */
   vertical?: VerticalPositionName;

@@ -14,7 +14,8 @@ import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/but
  * layout) and wins over its defaults (outlined, index; a submit button filled, brand; or a `ButtonDefault` around it). Its tag stays its own, for the keyboard. While `loading` it
  * shows the spinner, is marked busy and ignores clicks, so an action never runs twice; a set `active` state (the
  * current page, say) ignores them too, while a `chosen` one (a tab, an option, a day) shows the same active look and
- * still takes clicks and focus; disabled, a link loses its address. It is a client component (it handles
+ * still takes clicks and focus; disabled, a link loses its address. An icon alone (`square`, named by `aria-label`) shows its name in the
+ * browser's own tip (`title`), unless given one of its own. It is a client component (it handles
  * clicks), so a server page can use it with serializable properties. In a `Form` that is sending, a submit button is
  * busy and any other disabled.
  *
@@ -57,11 +58,14 @@ export function Button(properties: ButtonProperties) {
   };
   // A form's submit button is its main action: filled in brand, unless the piece around it or the caller says otherwise.
   const submit = type === "submit";
+  // An icon alone (square, named) shows its name in the browser's own tip, unless it has a tip of its own.
+  const named = base.square && typeof base["aria-label"] === "string" && base.title === undefined;
   const box = {
     variant: submit ? ("filled" as const) : ("outlined" as const),
     color: submit ? "brand" : "index",
     ...defined(inherited),
     ...defined(base),
+    ...(named && { title: base["aria-label"] }),
     interactive: true,
     state: currentState,
     onClick: click,

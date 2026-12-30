@@ -245,8 +245,8 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
  * A menu button (the WAI-ARIA menu button pattern): a button that opens a menu of actions, links, separators, labelled
  * groups, checkable items (`menuitemcheckbox`, active and checked while on), disabled items (reached, doing nothing),
  * destructive ones (in the error color) and submenus, each with an optional icon. The menu floats in the browser's top
- * layer, anywhere around its button (`horizontal`, `vertical`; below, its start edge on the button's, by default),
- * flipping where there is no room; a submenu beside its item, toward the end, its item ending in a chevron toward the
+ * layer, anywhere around its button (`horizontal`, `vertical`; below and centered on it by default, 8 away, or the
+ * gap the piece around it sets with `--floating-gap`), flipping where there is no room, 16 from the screen's edges; a submenu beside its item, toward the end, its item ending in a chevron toward the
  * end (`chevron-end`, following the reading direction).
  *
  * The keyboard: Enter, Space or the down arrow on the button open it on its first item, the up arrow on its last; in
@@ -267,7 +267,7 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
 export function Menu(properties: MenuProperties) {
   const {
     items,
-    horizontal = "aligned",
+    horizontal = "center",
     vertical = "end",
     onOpenChange,
     link,

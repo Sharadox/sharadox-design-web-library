@@ -47,8 +47,6 @@
   align-items: center;
   inline-size: calc(var(--current-minimum-size) - 4 * var(--line-thickness));
   block-size: calc(var(--current-minimum-size) - 4 * var(--line-thickness));
-  border-radius: var(--corner-radius);
-  background: currentcolor;
   // Its spinner is the size's text, like every piece's icons.
   font-size: var(--current-font-size);
   transition: transform var(--duration) var(--easing);
@@ -56,6 +54,12 @@
   > * {
     color: var(--current-color);
   }
+}
+
+// Painted inside the switch, so it beats the box's own (zero-weight) background whichever style sheet loads last.
+:where(.switch) .knob {
+  border-radius: var(--corner-radius);
+  background: currentcolor;
 }
 
 :where(.switch[data-checked]) :where(.knob) {

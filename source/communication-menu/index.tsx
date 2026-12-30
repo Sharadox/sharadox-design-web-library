@@ -57,7 +57,6 @@ export function CommunicationMenu({
         aria-label={words.label}
         padding={8}
         gap={8}
-        horizontal="end"
         className={styles.panel}
         onOpenChange={(open) => open && setNow(Date.now())}
         trigger={(attributes) => (

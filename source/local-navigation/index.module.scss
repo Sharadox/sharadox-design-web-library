@@ -42,14 +42,6 @@
   align-items: stretch;
 }
 
-.label {
-  flex: 1 1 auto;
-  min-inline-size: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 // A submenu slides in the reading direction: forward from the end, back from the start (the other way round in
 // right-to-left text).
 .menu,

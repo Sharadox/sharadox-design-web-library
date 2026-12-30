@@ -244,3 +244,15 @@ test("in a sending form, a submit button is busy and every other button disabled
   expect(screen.getByRole("button", { name: "Save" }).getAttribute("data-state")).toBe("index");
   expect(screen.getByRole("button", { name: "Cancel" }).getAttribute("data-state")).toBe("index");
 });
+
+test("an icon alone (square, named) shows its name in the browser's own tip; a tip of its own wins", () => {
+  render(<Button square icon="close" variant="transparent" aria-label="Close" />);
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("title")).toBe("Close");
+  cleanup();
+  render(<Button square icon="close" aria-label="Close" title="Close the Panel" />);
+  expect(screen.getByRole("button", { name: "Close" }).getAttribute("title")).toBe("Close the Panel");
+  cleanup();
+  // With words, the words already say it: no tip.
+  render(<Button icon="close">Close</Button>);
+  expect(screen.getByRole("button", { name: "Close" }).hasAttribute("title")).toBe(false);
+});

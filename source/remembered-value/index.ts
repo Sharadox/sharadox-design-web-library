@@ -22,6 +22,19 @@ function write(key: string, value: unknown): void {
   }
 }
 
+/** The event telling the page's other uses of a key that it changed (another tab's change comes as a storage event). */
+const CHANGE_EVENT = "remembered-value-change";
+
+/** What a change event carries: the key and its new state. */
+interface Change {
+  key: string;
+  value: unknown;
+  remembered: boolean;
+}
+
+/** Tells the page's other uses of a key its new state. */
+const announce = (change: Change) => dispatchEvent(new CustomEvent<Change>(CHANGE_EVENT, { detail: change }));
+
 /** Takes any JSON value. */
 const anyValue = () => true;
 
@@ -29,8 +42,8 @@ const anyValue = () => true;
  * A visitor's choice this device remembers (a column's width, whether it is folded, where a floating button was
  * dragged): kept in the browser's local storage under `key`, as JSON. It is `fallback` on the server and at the first
  * paint, so both draw the same, then the remembered value once the page runs, when `accept` takes it (any JSON value
- * without `accept`). `set` changes and remembers it, `forget` goes back to the fallback; another tab changing it
- * changes it here too. A browser refusing its storage still changes the value, for the page.
+ * without `accept`). `set` changes and remembers it, `forget` goes back to the fallback; another use of the same key
+ * on the page, or another tab, changing it changes it here too. A browser refusing its storage still changes the value, for the page.
  *
  * @example
  * const width = useRememberedValue("local-navigation-width", 256, (value): value is number => typeof value === "number");
@@ -55,21 +68,30 @@ export function useRememberedValue<Value>(
     const changed = (event: StorageEvent) => {
       if (event.key === null || event.key === key) load();
     };
+    // Another use of the key on this page set or forgot it.
+    const told = (event: Event) => {
+      const change = (event as CustomEvent<Change>).detail;
+      if (change.key === key) setState({ value: change.value as Value, remembered: change.remembered });
+    };
     addEventListener("storage", changed);
-    return () => removeEventListener("storage", changed);
+    addEventListener(CHANGE_EVENT, told);
+    return () => {
+      removeEventListener("storage", changed);
+      removeEventListener(CHANGE_EVENT, told);
+    };
     // The fallback and the check are read when the key changes or another tab writes: new ones alone change nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   const set = useCallback(
     (value: Value) => {
       write(key, value);
-      setState({ value, remembered: true });
+      announce({ key, value, remembered: true });
     },
     [key],
   );
   const forget = useCallback(() => {
     write(key, undefined);
-    setState({ value: fallback, remembered: false });
+    announce({ key, value: fallback, remembered: false });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return { ...state, set, forget };
