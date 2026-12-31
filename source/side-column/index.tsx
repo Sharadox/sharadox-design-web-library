@@ -90,11 +90,15 @@ export function snapWidth(width: number, minimumWidth: number, maximumWidth: num
 }
 
 /**
- * A column beside the page's content (a local navigation at its start, On This Page at its end), parted from it by a
- * line, sticky under the site's header (following it as it hides and shows, `--application-header-offset`) and
- * scrolling on its own. Its top row holds its title (cut with an ellipsis, whole in a tip) and its Fold and Hide
- * buttons. Folded, it is a thin strip: its Open button and its `folded` content (icons); hidden, a small button below
- * the header, at the page's top start (or end, on its side), brings it back.
+ * A column beside the page's content, holding anything: a navigation, a page's headings, filters, a calendar's month
+ * list… Its title, folding, hiding, resizing and snapping are its own, whatever it holds (`LocalNavigation` and
+ * `PageOutline` are two uses of it). It is parted from the content by a line on its content's side only (the page's
+ * outer lines are the body's), sticky under the site's header (following it as it hides and shows,
+ * `--application-header-offset`) and scrolling on its own. Its top row holds what `leading` gives (a submenu's back
+ * button), its title (cut with an ellipsis, whole in a tip), and its Fold (a chevron toward its outer edge) and Hide
+ * (a cross) buttons. Folded, it is a thin strip: its Open button (a chevron back in) and its `folded` content (icons);
+ * hidden, a small button with three bars (the phone menu's icon) below the header, at the page's top start (or end, on
+ * its side), brings it back.
  *
  * Its border (a separator) drags it: wider or narrower while open, between `minimumWidth` and `maximumWidth`; under
  * its narrowest, it snaps as it moves to the nearest of open (at its narrowest), folded and hidden, and stays there
@@ -105,13 +109,19 @@ export function snapWidth(width: number, minimumWidth: number, maximumWidth: num
  * and a computer, its state (`storageKey`); `defaultStates` says each range's state at first (an On This Page hidden
  * on a tablet), right from the first paint.
  *
- * On a phone (under 768 pixels) it leaves the page: a drawer from its side holds its content, opened by a 32 square
- * button (three bars, whatever `icon` says) fixed below the header at the top start (or end) of the screen, which
+ * On a phone (under 768 pixels) it leaves the page: a drawer from its side holds its content (after a row with `leading` and its
+ * title, when there is a `leading`), opened by a 32 square button (three bars) fixed below the header at the top start (or end) of the screen, which
  * moves up with the header as it hides and pops in as it comes (once the page runs, already below the header) and out
  * as it goes, or by dragging a finger in from the screen's edge on its side; a link tapped in it closes it, and so does
  * the screen widening.
  *
  * @example
+ * // A shop's filters, beside its products: anything can go in it.
+ * <SideColumn side="start" label="Filters" storageKey="product-filter" words={words} folded={<FilterIcons />}>
+ *   <PriceRange … />
+ *   <CheckboxGroup … />
+ * </SideColumn>
+ * // On This Page, hidden at first on a tablet.
  * <SideColumn side="end" label="On This Page" storageKey="page-outline" defaultStates={{ tablet: "hidden" }} words={words}>
  *   <PageOutline … />
  * </SideColumn>
@@ -125,7 +135,7 @@ export function SideColumn({
   minimumWidth = 192,
   maximumWidth = 480,
   defaultStates,
-  icon = "menu",
+  leading,
   words,
   folded,
   children,
@@ -228,9 +238,16 @@ export function SideColumn({
   const openLabel = `${words.open} ${label}`;
   // The phone's button, once the page runs on a phone (the header measured, so it comes in already below it).
   const opener = usePresence(range === "phone");
-  const foldIcon = side === "start" ? "chevron-double-start" : "chevron-double-end";
-  const unfoldIcon = side === "start" ? "chevron-double-end" : "chevron-double-start";
+  // Folding points toward its outer edge, opening from folded back in (both following the reading direction).
+  const foldIcon = side === "start" ? "chevron-start" : "chevron-end";
+  const unfoldIcon = side === "start" ? "chevron-end" : "chevron-start";
   const shownTitle = title ?? label;
+  const titled =
+    typeof shownTitle === "string" ? (
+      <TruncatedText className={styles.title}>{shownTitle}</TruncatedText>
+    ) : (
+      <span className={styles.title}>{shownTitle}</span>
+    );
   return (
     <>
       <aside
@@ -249,7 +266,7 @@ export function SideColumn({
               square
               variant="outlined"
               size={32}
-              icon={icon}
+              icon="menu"
               backgroundColor="background"
               opaqueTransparency
               aria-label={openLabel}
@@ -274,11 +291,8 @@ export function SideColumn({
             ) : (
               <>
                 <div className={styles.bar}>
-                  {typeof shownTitle === "string" ? (
-                    <TruncatedText className={styles.title}>{shownTitle}</TruncatedText>
-                  ) : (
-                    <span className={styles.title}>{shownTitle}</span>
-                  )}
+                  {leading}
+                  {titled}
                   <Button
                     square
                     variant="transparent"
@@ -291,7 +305,7 @@ export function SideColumn({
                     square
                     variant="transparent"
                     size={32}
-                    icon="eye-off"
+                    icon="close"
                     aria-label={words.hide}
                     onClick={() => ranged.set("hidden")}
                   />
@@ -354,6 +368,12 @@ export function SideColumn({
               if ((event.target as Element).closest("a[href]")) setDrawer(false);
             }}
           >
+            {leading !== undefined && (
+              <div className={styles.bar}>
+                {leading}
+                {titled}
+              </div>
+            )}
             {children}
           </div>
         </Drawer>

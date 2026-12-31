@@ -4,6 +4,7 @@ import { Icon } from "@sharadox/icon-web-library/icon";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { Popover } from "@sharadox/sharadox-design-web-library/popover";
+import { TruncatedText } from "@sharadox/sharadox-design-web-library/truncated-text";
 import { useSubmenuNavigation } from "@sharadox/sharadox-design-web-library/submenu-navigation";
 import type {
   GlobalNavigationItem,
@@ -37,8 +38,8 @@ const LOOK = { variant: "transparent", size: 32 } as const;
  * pages (`Popover`), marked while one of them is shown; a page chosen there closes it. `vertical`, for a phone's menu,
  * its rows are those of a local navigation (`useSubmenuNavigation`): the same 32 transparent buttons filling the
  * menu's width, the page shown's (or its parent's) chosen, and each dropdown a row ending with a ">" that swaps in its
- * pages after a back button (`backLabel`, "Back to {name}"), never indented; the dropdown holding the page shown is open
- * at first.
+ * pages under a row of its own: an arrow icon button back (`backLabel`, "Back to {name}"), then the dropdown's name;
+ * never indented; the dropdown holding the page shown is open at first.
  *
  * @example
  * <GlobalNavigation label="Main" items={[{ label: "Home", href: "/en", exact: true }, { label: "Legal", items: [...] }]} />
@@ -69,6 +70,12 @@ export function GlobalNavigation({
         data-submenu-navigation=""
         className={classNames(styles.navigation, className)}
       >
+        {rows.back && (
+          <div className={styles.heading}>
+            {rows.back}
+            <TruncatedText className={styles.title}>{rows.title}</TruncatedText>
+          </div>
+        )}
         {rows.draw(false)}
       </nav>
     );

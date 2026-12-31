@@ -65,6 +65,28 @@ test("a menu button: it says it opens a menu, closed at first; a press opens the
   expect(menu.getAttribute("data-background-color")).toBe("background");
 });
 
+test("a transparent button's menu (a three-dot More) floats in the same outlined box as every dropdown", () => {
+  for (const variant of ["transparent", "inline", "outlined"] as const) {
+    render(draw({ variant, square: true, icon: "more-horizontal", "aria-label": "More" }));
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    expect(screen.getByRole("menu").getAttribute("data-variant"), variant).toBe("outlined");
+    expect(screen.getByRole("menu").getAttribute("data-background-color"), variant).toBe("background");
+    cleanup();
+  }
+  // Per breakpoint: filled where the button is.
+  render(
+    draw({
+      variant: { base: "transparent", 960: "filled" },
+      square: true,
+      icon: "more-horizontal",
+      "aria-label": "More",
+    }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(screen.getByRole("menu").getAttribute("data-variant")).toBe("outlined");
+  expect(screen.getByRole("menu").getAttribute("data-variant-960")).toBe("filled");
+});
+
 test("its panel floats with opaque transparency by default; false on the panel turns it off", () => {
   render(draw({}));
   fireEvent.click(trigger());

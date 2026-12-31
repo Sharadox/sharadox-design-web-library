@@ -182,3 +182,14 @@ test("its times in the given locale", () => {
   fireEvent.click(bell());
   expect(within(panel()).getByText("há 1 hora")).toBeTruthy();
 });
+
+test("its More (three dots) opens the same dropdown as every other: outlined in its frame, with its pointer", () => {
+  draw();
+  fireEvent.click(screen.getByRole("button", { name: /^Communications/ }));
+  fireEvent.click(screen.getByRole("button", { name: "More" }));
+  const menu = screen.getByRole("menu");
+  expect(menu.getAttribute("data-variant")).toBe("outlined");
+  expect(menu.getAttribute("data-background-color")).toBe("background");
+  expect(menu.parentElement!.hasAttribute("data-floating-frame")).toBe(true);
+  expect(menu.parentElement!.querySelector(":scope > [data-floating-pointer]")).not.toBeNull();
+});

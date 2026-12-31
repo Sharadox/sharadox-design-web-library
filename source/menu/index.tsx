@@ -5,7 +5,7 @@ import { classNames } from "@sharadox/web-library/class-name";
 import { Box, insidePartProperties, ownProperties, partProperties } from "@sharadox/sharadox-design-web-library/box";
 import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
-import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import { Separator } from "@sharadox/sharadox-design-web-library/separator";
 import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
@@ -18,6 +18,15 @@ import styles from "./index.module.scss";
 const ITEM = "[role^='menuitem']";
 /** How long typed letters keep adding up to one word. */
 const TYPEAHEAD_DELAY = 500;
+/** A menu's box: filled where its button is filled, outlined everywhere else (per breakpoint). */
+function panelVariant(variant: MenuProperties["variant"]): NonNullable<MenuProperties["variant"]> {
+  const one = (each: unknown) => (each === "filled" ? "filled" : "outlined");
+  if (typeof variant !== "object") return one(variant);
+  return Object.fromEntries(Object.entries(variant).map(([width, each]) => [width, one(each)])) as NonNullable<
+    MenuProperties["variant"]
+  >;
+}
+
 /** A submenu sits beside its item, toward the end. */
 const SUBMENU_PLACEMENT: TopLayerPlacement = { horizontal: "end", vertical: "center" };
 
@@ -273,7 +282,7 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
  *
  * It builds on Box: every base property reaches its button (outlined, index, with a chevron after its content unless
  * square; active while open) and wins. Its parts take the button's color, color style, corner, line, size and glass,
- * then their own: `panel` (the menu and every submenu: the button's variant, outlined for an inline one, active, on
+ * then their own: `panel` (the menu and every submenu: outlined, the same box as every dropdown, filled for a filled button, active, on
  * the `background` color's tint with opaque transparency, its alphas mirrored, like every floating panel), `item` (transparent buttons or links; on a filled menu,
  * the text on its fill), `groupLabel` and `separator`.
  *
@@ -318,8 +327,9 @@ export function Menu(properties: MenuProperties) {
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   });
-  // Its button's variant (outlined for one without a box), active on the background color's tint.
-  const panelLook = { variant: floatingVariant(base) ?? "outlined", ...partProperties(base, panel) };
+  // The box of every dropdown: outlined (a filled button's filled), active on the background color's tint, whatever
+  // its button's variant (a transparent three-dot More's too).
+  const panelLook = { variant: panelVariant(base.variant), ...partProperties(base, panel) };
   const shared: Shared = {
     panel: panelLook,
     item,

@@ -82,7 +82,16 @@ test('vertical (a phone\'s menu): full-width rows as in a local navigation, each
   expect(license.getAttribute("aria-current")).toBe("page");
   expect(license.getAttribute("data-variant")).toBe("transparent");
   expect(license.getAttribute("data-size")).toBe("32");
-  fireEvent.click(within(nav()).getByRole("button", { name: "Return to Main" }));
+  // In a submenu, a row over its rows: the arrow back (an icon button named for where it goes), then the submenu's name.
+  const back = within(nav()).getByRole("button", { name: "Return to Main" });
+  expect(back.textContent).toBe("");
+  expect(back.hasAttribute("data-square")).toBe(true);
+  expect(back.parentElement!.textContent).toBe("Legal");
+  expect(back.parentElement!.nextElementSibling!.contains(license)).toBe(true);
+  fireEvent.click(back);
+  // On the first menu, no such row.
+  expect(within(nav()).queryByRole("button", { name: /^Return/ })).toBeNull();
+  expect(nav().firstElementChild!.querySelector("ul")).not.toBeNull();
   // Back on the first menu: its pages, the dropdown a row ending with a ">", marked as it holds the page shown.
   const legal = within(nav()).getByRole("button", { name: "Legal" });
   expect(legal.querySelector('[data-section="suffix"] svg')).toBeTruthy();

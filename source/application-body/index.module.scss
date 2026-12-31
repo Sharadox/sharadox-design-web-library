@@ -1,8 +1,8 @@
 // Its columns side by side, as tall as the tallest (so their lines run its whole height); the content fills the rest.
 // Wrapped: at most the wrapper's width, centered, its columns' and content's own 16 of padding inside it, so they line
 // up with the header's start and end. Each column is its own box: its lines, then its 16 of padding, then what it
-// holds. Its outer edges are its first and last columns' lines (the content's, where no column is beside it), running
-// its whole height so they meet the header's and the footer's lines; between two columns, the side column's own line.
+// holds. Its outer lines run its whole height so they meet the header's and the footer's lines, shown only while it
+// doesn't touch the screen's edges; between two columns, the side column's own line (the content has none).
 .body {
   position: relative;
   box-sizing: border-box;
@@ -26,13 +26,21 @@
 }
 
 // Its outer lines, drawn over its edges (taking no room: its columns' contents stay 16 in from its edges, lined up with
-// the header's row), above what its columns draw.
+// the header's row), above what its columns draw; only while it doesn't touch the screen's edges: its page (the
+// layout's container, the screen less its scrollbar) wider than the wrapper. Touching them, none (a container query
+// can't read the wrapper's width, so the line's width is 0 at or under it, and the line's thickness past it).
 .body::after {
   position: absolute;
   inset: 0;
-  border-inline: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  border-inline: 0 var(--line-style) var(--foreground-border-color);
+  border-inline-width: clamp(0px, (100cqi - var(--wrapper-width)) * 1000, var(--line-thickness));
   pointer-events: none;
   content: "";
+}
+
+// Full screen, it always touches them.
+.body[data-full-screen]::after {
+  content: none;
 }
 
 // A body inside another's content (an area's page) draws no outer lines: the area's are already there.

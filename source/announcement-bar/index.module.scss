@@ -1,0 +1,32 @@
+@use "presence";
+
+// As wide as the header, square, coming and going with a fade.
+.bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-radius: 0;
+
+  @include presence.presence;
+}
+
+// Wrapped like the header's row (at most the wrapper's width, centered), 32 high, 16 in at its sides: its words from
+// the start, its X at the end, 16 apart.
+.row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  max-inline-size: var(--wrapper-width);
+  margin-inline: auto;
+  min-block-size: var(--scale-32);
+  padding-inline: var(--scale-16);
+  gap: var(--scale-16);
+}
+
+.text {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  text-align: start;
+}

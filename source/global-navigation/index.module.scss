@@ -29,3 +29,17 @@
   flex-direction: column;
   align-items: stretch;
 }
+
+// In a submenu (a phone's menu), its row over the rows: the arrow back, then the submenu's name, 8 apart.
+.heading {
+  display: flex;
+  align-items: center;
+  gap: var(--scale-8);
+}
+
+.title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-weight: 600;
+  text-align: start;
+}
