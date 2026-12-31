@@ -29,6 +29,11 @@ export interface SubmenuNavigationOptions<Item extends SubmenuNavigationItem = S
 export interface SubmenuNavigation {
   /** The open menu's name: the first menu's label, or the open submenu's. */
   title: string;
-  /** Its rows (the back button, then the open menu's), as words or (`folded`) icons alone, each named and in a tip. */
+  /**
+   * In a submenu, the way back: an icon button (an arrow toward the start) named for the menu it goes back to, to draw
+   * before `title`; none on the first menu.
+   */
+  back?: ReactNode;
+  /** Its rows (folded, the back button first), as words or (`folded`) icons alone, each named and in a tip. */
   draw: (folded: boolean) => ReactNode;
 }

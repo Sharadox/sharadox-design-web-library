@@ -100,11 +100,34 @@ test("folding leaves a strip with its open button, its folded content and its bo
   expect(aside().getAttribute("data-state")).toBe("open");
 });
 
-test("hiding leaves only a button that brings it back, in its icon", () => {
-  column({ icon: "chevron-double-end" });
+/** Whether a button shows an icon: its drawing is the icon's. */
+function shows(element: HTMLElement, name: Parameters<typeof Icon>[0]["name"]) {
+  const drawn = render(<Icon name={name} />);
+  const same = element.querySelector("svg")!.innerHTML === drawn.container.querySelector("svg")!.innerHTML;
+  drawn.unmount();
+  return same;
+}
+
+test("its buttons' icons: Fold a single chevron toward its outer edge, Open from folded back in, Hide a cross", () => {
+  for (const side of ["start", "end"] as const) {
+    const outward = side === "start" ? "chevron-start" : "chevron-end";
+    const inward = side === "start" ? "chevron-end" : "chevron-start";
+    column({ side });
+    expect(shows(button("Fold"), outward), side).toBe(true);
+    expect(shows(button("Hide"), "close"), side).toBe(true);
+    fireEvent.click(button("Fold"));
+    expect(shows(button("Open"), inward), side).toBe(true);
+    cleanup();
+    localStorage.clear();
+  }
+});
+
+test("hiding leaves only a button that brings it back: three bars, the phone menu's icon, on either side", () => {
+  column({ side: "end" });
   fireEvent.click(button("Hide"));
   expect(aside().getAttribute("data-state")).toBe("hidden");
   expect(within(aside()).queryByRole("link")).toBeNull();
+  expect(shows(button("Open Portfolio"), "menu")).toBe(true);
   fireEvent.click(button("Open Portfolio"));
   expect(aside().getAttribute("data-state")).toBe("open");
 });
@@ -263,7 +286,6 @@ test("a double-click on its border gives it back its width", () => {
 test("on a phone, its button below the header (not draggable) opens it in a drawer from its side, which a link tapped in it closes", () => {
   width = 320;
   column({
-    icon: "menu",
     children: (
       <>
         <span>Not a Link</span>
@@ -334,9 +356,9 @@ test("at the start, its edge is the start one: a drag in from it goes toward the
   expect(screen.getByRole("dialog", { name: "Portfolio" })).toBeTruthy();
 });
 
-test("on a phone its button is three bars, whatever the column's icon, and pops in as it comes (out as it goes)", () => {
+test("on a phone its button is three bars, the phone menu's icon, and pops in as it comes (out as it goes)", () => {
   width = 320;
-  column({ icon: "align-end" });
+  column({ side: "end" });
   const opener = screen.getByRole("button", { name: "Open Portfolio" });
   const { container } = render(<Icon name="menu" />);
   expect(opener.querySelector("svg")!.innerHTML).toBe(container.querySelector("svg")!.innerHTML);
@@ -372,4 +394,25 @@ test("a title that isn't words shows as it is; a cancel with no drag does nothin
   expect(within(aside()).getByText("Bold Title").tagName).toBe("STRONG");
   fireEvent.pointerCancel(handle(), { pointerId: 1 });
   expect(aside().getAttribute("data-state")).toBe("open");
+});
+
+test("what goes before its title (a back button) leads its top row, and on a phone the drawer's content", () => {
+  column({ title: "Luis Pires Decor", leading: <button type="button">Back to Portfolio</button> });
+  const bar = button("Back to Portfolio").parentElement!;
+  expect(bar.firstElementChild).toBe(button("Back to Portfolio"));
+  expect(within(bar).getByText("Luis Pires Decor")).toBeTruthy();
+  cleanup();
+  width = 320;
+  column({ title: "Luis Pires Decor", leading: <button type="button">Back to Portfolio</button> });
+  fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
+  const drawer = screen.getByRole("dialog", { name: "Portfolio" });
+  const back = within(drawer).getByRole("button", { name: "Back to Portfolio" });
+  // A row of its own over the content: the back button, then the title.
+  expect(back.parentElement!.textContent).toBe("Back to PortfolioLuis Pires Decor");
+  expect(back.parentElement!.nextElementSibling!.textContent).toBe("All Projects");
+  cleanup();
+  // Without one, the drawer holds the content alone (its title is the drawer's).
+  column({ title: "Luis Pires Decor" });
+  fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
+  expect(within(screen.getByRole("dialog", { name: "Portfolio" })).queryByText("Luis Pires Decor")).toBeNull();
 });

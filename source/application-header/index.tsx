@@ -42,7 +42,8 @@ function useIconSwap(open: boolean) {
 
 /**
  * The application's header, sticky at the top of the screen and as wide as it, its line under it, on the floating
- * surface (the page's color, mostly opaque, what is behind blurred): the owner's logotype at its start, the global
+ * surface (the page's color, mostly opaque, what is behind blurred): over its main row, an `announcement` when there
+ * is one (`AnnouncementBar`), hiding and showing with it; then the owner's logotype at its start, the global
  * navigation after it, and its icon buttons at its end, 16 apart. It hides as the page scrolls down past it and shows
  * again as it scrolls up, each only after 16 pixels of travel that way from the furthest place the page reached the
  * other way, so a shaking scrollbar drag never makes it flicker (never while something in it is open: a dropdown, the
@@ -61,6 +62,7 @@ function useIconSwap(open: boolean) {
  *   menu={<GlobalNavigation orientation="vertical" … />} menuLabel="Open the Menu" closeLabel="Close the Menu" />
  */
 export function ApplicationHeader({
+  announcement,
   start,
   navigation,
   end,
@@ -130,6 +132,7 @@ export function ApplicationHeader({
         if (closing && !target.closest("[data-menu-toggle]")) phone.close();
       }}
     >
+      {announcement}
       <div className={styles.row}>
         <div className={styles.start}>{start}</div>
         <div className={styles.navigation}>{navigation}</div>

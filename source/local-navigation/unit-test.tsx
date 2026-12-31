@@ -1,5 +1,7 @@
+import { renderToString } from "react-dom/server";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { LocalNavigation } from "@sharadox/sharadox-design-web-library/local-navigation";
 import type { LocalNavigationItem } from "@sharadox/sharadox-design-web-library/local-navigation/type";
 
@@ -53,23 +55,72 @@ test("a column at the start with the area's rows: links, the page shown marked, 
   expect(submenu.getAttribute("aria-current")).toBeNull();
 });
 
-test("a submenu replaces the rows with its own and a back button carrying the menu's name; back goes back", () => {
+/** Whether a button shows an icon: its drawing is the icon's. */
+function shows(element: HTMLElement, name: Parameters<typeof Icon>[0]["name"]) {
+  const drawn = render(<Icon name={name} />);
+  const same = element.querySelector("svg")!.innerHTML === drawn.container.querySelector("svg")!.innerHTML;
+  drawn.unmount();
+  return same;
+}
+
+const column = () => screen.getByRole("complementary", { name: "Portfolio" });
+/** The column's top row: what leads it, its small title, then its Fold and Hide buttons. */
+const bar = () => within(column()).getByRole("button", { name: "Fold" }).parentElement!;
+
+test("a submenu replaces the rows with its own, its name the small title, an arrow back before it; back goes back", () => {
   render(<LocalNavigation label="Portfolio" items={ITEMS} words={WORDS} />);
+  // On the first menu, nothing leads the title: the area's name.
+  expect(within(bar()).queryByRole("button", { name: /^Back/ })).toBeNull();
+  expect(bar().textContent).toBe("Portfolio");
   fireEvent.click(button("Luis Pires Decor"));
   expect(navigation().querySelector("[data-move]")!.getAttribute("data-move")).toBe("forward");
-  const back = button("Back to Portfolio");
-  expect(back.textContent).toBe("Portfolio");
+  // No back row among the rows: an arrow icon button leads the top row, the submenu's name after it.
+  expect(within(navigation()).queryByRole("button", { name: /^Back/ })).toBeNull();
+  const back = within(bar()).getByRole("button", { name: "Back to Portfolio" });
+  expect(bar().firstElementChild).toBe(back);
+  expect(back.hasAttribute("data-square")).toBe(true);
+  expect(back.getAttribute("data-size")).toBe("32");
+  expect(back.getAttribute("data-variant")).toBe("transparent");
+  expect(back.getAttribute("title")).toBe("Back to Portfolio");
+  expect(back.textContent).toBe("");
+  expect(shows(back, "arrow-start")).toBe(true);
+  expect(bar().textContent).toBe("Luis Pires Decor");
   expect(document.activeElement).toBe(back);
-  expect(within(screen.getByRole("complementary")).getAllByText("Luis Pires Decor").length).toBeGreaterThan(0);
   expect(link("Overview")).toBeTruthy();
   expect(link("Website").getAttribute("target")).toBe("_blank");
   fireEvent.click(button("Pages"));
-  expect(button("Back to Luis Pires Decor").textContent).toBe("Luis Pires Decor");
-  fireEvent.click(button("Back to Luis Pires Decor"));
+  expect(bar().textContent).toBe("Pages");
+  fireEvent.click(within(bar()).getByRole("button", { name: "Back to Luis Pires Decor" }));
   expect(navigation().querySelector("[data-move]")!.getAttribute("data-move")).toBe("back");
   expect(document.activeElement).toBe(button("Pages"));
-  fireEvent.click(button("Back to Portfolio"));
+  fireEvent.click(within(bar()).getByRole("button", { name: "Back to Portfolio" }));
   expect(link("All Projects")).toBeTruthy();
+  expect(within(bar()).queryByRole("button", { name: /^Back/ })).toBeNull();
+});
+
+test("on a phone the drawer's first row is the same: the arrow back, then the submenu's name", () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: !query.includes("reduce") && !query.includes("min-width"),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+  pathname = "/en/portfolio/luis-pires-decor";
+  render(<LocalNavigation label="Portfolio" items={ITEMS} words={WORDS} />);
+  fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
+  const drawer = screen.getByRole("dialog", { name: "Portfolio" });
+  const back = within(drawer).getByRole("button", { name: "Back to Portfolio" });
+  expect(back.parentElement!.textContent).toBe("Luis Pires Decor");
+  fireEvent.click(back);
+  expect(within(drawer).getByRole("link", { name: "All Projects" })).toBeTruthy();
+  expect(within(drawer).queryByRole("button", { name: /^Back/ })).toBeNull();
+  // The column's own rows are there too, but hidden on a phone: they can't take the focus, so the drawer's do.
+  const focus = HTMLElement.prototype.focus;
+  vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement) {
+    if (!this.closest("aside")) focus.call(this);
+  });
+  fireEvent.click(within(drawer).getByRole("button", { name: "Luis Pires Decor" }));
+  expect(document.activeElement).toBe(within(drawer).getByRole("button", { name: "Back to Portfolio" }));
+  vi.restoreAllMocks();
 });
 
 test("arriving on a page inside a submenu opens the navigation there, its submenu row marked from outside", () => {
@@ -77,7 +128,7 @@ test("arriving on a page inside a submenu opens the navigation there, its submen
   render(<LocalNavigation label="Portfolio" items={ITEMS} words={WORDS} />);
   expect(link("Home").getAttribute("aria-current")).toBe("page");
   expect(navigation().querySelector("[data-move]")).toBeNull();
-  fireEvent.click(button("Back to Luis Pires Decor"));
+  fireEvent.click(within(bar()).getByRole("button", { name: "Back to Luis Pires Decor" }));
   expect(button("Pages").getAttribute("data-state")).toBe("active");
 });
 
@@ -110,4 +161,11 @@ test("its own storage key, and a path without the browser's, still work", () => 
   expect(link("Plain").getAttribute("aria-current")).toBe("page");
   act(() => fireEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: "Hide" })));
   expect(JSON.parse(localStorage.getItem("portfolio-state-computer")!)).toBe("hidden");
+});
+
+test("drawn on the server too (no CSS object there), inside a submenu, with its way back", () => {
+  pathname = "/en/portfolio/luis-pires-decor";
+  vi.stubGlobal("CSS", undefined);
+  const html = renderToString(<LocalNavigation label="Portfolio" items={ITEMS} words={WORDS} />);
+  expect(html).toContain('aria-label="Back to Portfolio"');
 });

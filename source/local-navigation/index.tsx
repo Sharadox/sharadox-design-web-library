@@ -10,11 +10,11 @@ import styles from "./index.module.scss";
  * hidden, remembered on the device; on a phone, a drawer opened by a button below the header or a drag in from the
  * screen's edge). Its rows are those of every navigation with submenus (`useSubmenuNavigation`, as in a phone's
  * menu): 32 transparent buttons, a page (marked, active and `aria-current`, while it is the one shown; another site
- * opens in a new tab), or a submenu, ending with a ">", that replaces the rows with its own and a back button carrying
- * the name of the menu it goes back to, sliding in the reading direction (forward from the end, back from the start;
- * not for reduced motion). The focus moves to the back button, and back to the submenu's row. A page inside a submenu
- * opens the navigation there, whenever it is shown; a row holding the page shown is marked too. The column's title is
- * the open menu's name. Folded, its strip shows each row's icon (or its first letter), named and with the name in a
+ * opens in a new tab), or a submenu, ending with a ">", that replaces the rows with its own, sliding in the reading
+ * direction (forward from the end, back from the start; not for reduced motion). The column's small title is the open
+ * menu's name, and in a submenu an arrow icon button before it goes back (named for where it goes, in a tip). The
+ * focus moves to it, and back to the submenu's row. A page inside a submenu opens the navigation there, whenever it is
+ * shown; a row holding the page shown is marked too. Folded, its strip shows each row's icon (or its first letter), named and with the name in a
  * tip.
  *
  * @example
@@ -46,6 +46,7 @@ export function LocalNavigation({
       side="start"
       label={label}
       title={navigation.title}
+      leading={navigation.back}
       storageKey={storageKey}
       words={words}
       folded={draw(true)}

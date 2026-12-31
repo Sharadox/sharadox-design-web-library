@@ -137,7 +137,6 @@ export function PageOutline({
       side="end"
       label={label}
       storageKey={storageKey}
-      icon="align-end"
       defaultStates={{ tablet: "hidden", ...defaultStates }}
       words={words}
       {...column}

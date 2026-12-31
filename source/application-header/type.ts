@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
 export interface ApplicationHeaderProperties {
+  /** Over its main row, inside it (hiding and showing with it): an announcement (`AnnouncementBar`). */
+  announcement?: ReactNode;
   /** At its start: the owner's logotype (or icon, or a product's logotype), leading home. */
   start: ReactNode;
   /** In its middle, after the start: the global navigation; not on a phone (under 768 pixels), where `menu` holds it. */

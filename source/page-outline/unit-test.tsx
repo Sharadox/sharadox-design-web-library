@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { PageOutline, headingId } from "@sharadox/sharadox-design-web-library/page-outline";
 
 const WORDS = { fold: "Fold", open: "Open", hide: "Hide", resize: "Resize", close: "Close" };
@@ -163,4 +164,12 @@ test("anything else the selector reads counts as a heading; a heading gone from 
   tops["last-part"] = -10;
   act(() => fireEvent.scroll(window));
   expect(link("Last Part").getAttribute("aria-current")).toBe("location");
+});
+
+test("hidden, the button bringing it back shows three bars, the same as the local navigation's and the phone menu's", () => {
+  render(<PageOutline label="On This Page" words={WORDS} />);
+  fireEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: "Hide" }));
+  const reopen = screen.getByRole("button", { name: "Open On This Page" });
+  const { container } = render(<Icon name="menu" />);
+  expect(reopen.querySelector("svg")!.innerHTML).toBe(container.querySelector("svg")!.innerHTML);
 });

@@ -51,3 +51,12 @@ test("its footer is built as the header is: its line edge to edge, one wrapped b
     /\.row \{[^}]*box-sizing: border-box;[^}]*inline-size: 100%;[^}]*max-inline-size: var\(--wrapper-width\);[^}]*margin-inline: auto;[^}]*padding: var\(--scale-16\);[^}]*gap: var\(--scale-16\);/,
   );
 });
+
+test("its page is the container its body measures itself against: as wide as the screen less its scrollbar", () => {
+  render(
+    <ApplicationLayout header={<header>Header</header>} footer={<p>Footer</p>}>
+      Page
+    </ApplicationLayout>,
+  );
+  expect(compiledStyle("application-layout")).toMatch(/\.page \{[^}]*container-type: inline-size;/);
+});

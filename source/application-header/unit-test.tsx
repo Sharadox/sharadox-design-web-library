@@ -74,6 +74,16 @@ test("a header with its start, its navigation and its end; its height on the roo
   expect(offset()).toBe("65px");
 });
 
+test("an announcement sits inside it over its row, so it hides and shows with it, its height counted", () => {
+  draw({ announcement: <section aria-label="Announcement">Maintenance tonight.</section> });
+  const announcement = screen.getByRole("region", { name: "Announcement" });
+  expect(announcement.parentElement).toBe(header());
+  expect(header().firstElementChild).toBe(announcement);
+  expect(announcement.nextElementSibling!.contains(screen.getByRole("link", { name: "Sharadox" }))).toBe(true);
+  scroll(400);
+  expect(header().hasAttribute("data-hidden")).toBe(true);
+});
+
 test("it hides scrolling down past it and shows again scrolling up; at the top it always shows", () => {
   draw();
   scroll(30);

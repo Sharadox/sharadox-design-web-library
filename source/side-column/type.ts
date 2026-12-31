@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import type { IconName } from "@sharadox/icon-web-library/icon/type";
 
 /**
  * How a side column shows on a tablet or a computer: `open` (its whole content, as wide as it was dragged), `folded`
@@ -28,7 +27,7 @@ export interface SideColumnWords {
 export interface SideColumnProperties {
   /** The side it stands on: `start` (the left in left-to-right text) or `end`. */
   side: "start" | "end";
-  /** Its name (a region, and its drawer's title on a phone): "Portfolio", "On This Page". */
+  /** Its name (a region, and its drawer's title on a phone): "Portfolio", "On This Page", "Filters". */
   label: string;
   /** What its top row shows before its buttons (its label by default). */
   title?: ReactNode;
@@ -42,8 +41,11 @@ export interface SideColumnProperties {
   maximumWidth?: number;
   /** Its state at first on a tablet and on a computer: open on both by default. */
   defaultStates?: Partial<Record<SideColumnRange, SideColumnState>>;
-  /** The icon of the button opening it on a phone and of the one bringing it back from hidden (`menu` by default). */
-  icon?: IconName;
+  /**
+   * What its top row shows before its title (a submenu's back button), and on a phone, with its title, in a row of its
+   * own over the drawer's content.
+   */
+  leading?: ReactNode;
   words: SideColumnWords;
   /** What its folded strip shows under its open button (icons leading where its items do). */
   folded?: ReactNode;

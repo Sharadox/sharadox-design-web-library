@@ -61,8 +61,15 @@ test("each column its own box: the outer lines its own, then 16 of padding, then
   expect(sheet).not.toMatch(/\.body \{[^}]*border-inline/);
   expect(sheet).toMatch(/\.body \{[^}]*position: relative;/);
   expect(sheet).toMatch(
-    /\.body::after \{[^}]*position: absolute;[^}]*inset: 0;[^}]*border-inline: var\(--line-thickness\) var\(--line-style\) var\(--foreground-border-color\);[^}]*pointer-events: none;[^}]*content: "";/,
+    /\.body::after \{[^}]*position: absolute;[^}]*inset: 0;[^}]*border-inline: 0 var\(--line-style\) var\(--foreground-border-color\);[^}]*pointer-events: none;[^}]*content: "";/,
   );
+  // Only while it doesn't touch the screen's edges (its page wider than the wrapper: the page is a container, so the
+  // width is the page's, its scrollbar left out); touching them, none: the content column has no side lines of its own.
+  expect(sheet).toMatch(
+    /\.body::after \{[^}]*border-inline-width: clamp\(0px, \(100cqi - var\(--wrapper-width\)\) \* 1000, var\(--line-thickness\)\);/,
+  );
+  // Full screen, it always touches them: none.
+  expect(sheet).toMatch(/\.body\[data-full-screen\]::after \{\s*content: none;/);
   // A body inside another's content (an area's page) draws none: the area's lines and columns are already there.
   expect(sheet).toMatch(/\.content > \.body::after \{\s*content: none;/);
   // The content: its line, then 16 of padding (the column's), then what it holds.

@@ -6,7 +6,9 @@
   min-block-size: 100dvh;
 }
 
+// The container its body measures itself against (its outer lines show only while it is wider than the wrapper).
 .page {
+  container-type: inline-size;
   display: flex;
   flex: 1 0 auto;
   flex-direction: column;
