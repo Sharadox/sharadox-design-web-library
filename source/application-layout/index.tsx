@@ -19,7 +19,9 @@ export function ApplicationLayout({ before, header, footer, children, after, cla
       {before}
       {header}
       <div className={styles.page}>{children}</div>
-      <footer className={styles.footer}>{footer}</footer>
+      <footer className={styles.footer}>
+        <div className={styles.row}>{footer}</div>
+      </footer>
       {after}
     </div>
   );

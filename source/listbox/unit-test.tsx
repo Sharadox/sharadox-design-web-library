@@ -328,9 +328,8 @@ test("open, it shows in the top layer, by its field (its parent), out of reach o
     const list = screen.getByRole("listbox");
     expect(list.getAttribute("popover")).toBe("manual");
     expect(show.mock.contexts).toEqual([list]);
-    const name = screen.getByTestId("field").style.getPropertyValue("anchor-name");
-    expect(name).not.toBe("");
-    expect(list.style.getPropertyValue("position-anchor")).toBe(name);
+    // Placed by its field (on whole pixels), exactly as wide.
+    expect(list.style.top).not.toBe("");
     // It stays in the top layer while it leaves.
     rerender(
       <div data-testid="field">
@@ -374,12 +373,9 @@ test("its style: in the top layer, below its field and exactly as wide (long opt
   const sheet = compile(join(process.cwd(), "source/listbox/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(
-    /\.list \{[^}]*position: fixed;[^}]*position-area: y-end span-x-end;[^}]*position-try-fallbacks:/,
-  );
-  expect(sheet).toMatch(/\.list \{[^}]*[{;]\s*inline-size: anchor-size\(width, 0px\);/);
-  // Never wider than its field: long options wrap, even within a word.
-  expect(sheet).not.toMatch(/min-inline-size/);
+  expect(sheet).toMatch(/\.list \{[^}]*position: fixed;/);
+  // Its script makes it exactly as wide as its field: long options wrap, even within a word.
+  expect(sheet).not.toMatch(/position-area|anchor-size|min-inline-size/);
   expect(sheet).toMatch(/\.option\) \{[^}]*overflow-wrap: anywhere/);
   expect(sheet).toMatch(/\.list \{[^}]*margin-block: var\(--scale-4\);/);
   expect(sheet).not.toMatch(/inset-block-start: calc\(100%/);

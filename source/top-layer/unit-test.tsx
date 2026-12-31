@@ -40,7 +40,7 @@ function Panel({ shown, ...options }: { shown: boolean } & TopLayerOptions) {
 const rectangle = (top: number, left: number, width: number, height: number) =>
   ({ top, left, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect;
 
-test("shown, the panel goes in the top layer, anchored to its parent by a name of its own; hidden, it leaves", () => {
+test("shown, the panel goes in the top layer, placed by coordinates; hidden, it leaves", () => {
   const { show, hide } = stubPopover();
   const { rerender } = render(<Panel shown={false} />);
   const anchor = screen.getByTestId("anchor");
@@ -49,32 +49,17 @@ test("shown, the panel goes in the top layer, anchored to its parent by a name o
   rerender(<Panel shown />);
   expect(show).toHaveBeenCalledTimes(1);
   expect(show.mock.contexts[0]).toBe(panel);
-  const name = anchor.style.getPropertyValue("anchor-name");
-  expect(name).toMatch(/^--top-layer-[\w-]+$/);
-  expect(panel.style.getPropertyValue("position-anchor")).toBe(name);
-  // Anchor positioning places it: no coordinates.
-  expect(panel.style.top).toBe("");
-  rerender(<Panel shown={false} />);
-  expect(hide).toHaveBeenCalledTimes(1);
+  // Never CSS anchor positioning, which can't keep it on whole pixels.
   expect(anchor.style.getPropertyValue("anchor-name")).toBe("");
   expect(panel.style.getPropertyValue("position-anchor")).toBe("");
-});
-
-test("two panels have two names", () => {
-  stubPopover();
-  render(
-    <>
-      <Panel shown />
-      <Panel shown />
-    </>,
-  );
-  const [first, second] = screen.getAllByTestId("anchor");
-  expect(first!.style.getPropertyValue("anchor-name")).not.toBe(second!.style.getPropertyValue("anchor-name"));
+  expect(panel.style.top).not.toBe("");
+  rerender(<Panel shown={false} />);
+  expect(hide).toHaveBeenCalledTimes(1);
 });
 
 test("without the Popover API it still shows, in place, and a panel gone from the page isn't hidden again", () => {
   const { rerender, unmount } = render(<Panel shown />);
-  expect(screen.getByTestId("anchor").style.getPropertyValue("anchor-name")).not.toBe("");
+  expect(screen.getByTestId("panel").style.top).not.toBe("");
   rerender(<Panel shown={false} />);
   const { hide } = stubPopover();
   rerender(<Panel shown />);
@@ -83,11 +68,8 @@ test("without the Popover API it still shows, in place, and a panel gone from th
   expect(hide).not.toHaveBeenCalled();
 });
 
-test("without anchor positioning, it is placed by its anchor's box, following scrolls and resizes", () => {
+test("it is placed by its anchor's box, following scrolls and resizes", () => {
   stubPopover();
-  vi.spyOn(Object.getPrototypeOf(CSS) as typeof CSS, "supports").mockImplementation(
-    (condition: string) => condition !== "anchor-name: --a",
-  );
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
   vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
   let anchorBox = rectangle(100, 100, 200, 40);
@@ -95,9 +77,7 @@ test("without anchor positioning, it is placed by its anchor's box, following sc
     return this.dataset.testid === "anchor" ? anchorBox : rectangle(0, 0, 300, 192);
   });
   const { rerender } = render(<Panel shown matchWidth />);
-  const anchor = screen.getByTestId("anchor");
   const panel = screen.getByTestId("panel");
-  expect(anchor.style.getPropertyValue("anchor-name")).toBe("");
   // Below, its start edge on the field's; its margins (4 above and below) are the space between them.
   expect([panel.style.top, panel.style.left, panel.style.inlineSize]).toEqual(["140px", "100px", "200px"]);
   // Scrolled (anything, caught on its way down) near the bottom: above.
@@ -115,9 +95,8 @@ test("without anchor positioning, it is placed by its anchor's box, following sc
   expect(panel.style.top).toBe("340px");
 });
 
-test("without anchor positioning, any placement, in the text's direction, its own width unless told", () => {
+test("any placement, in the text's direction, its own width unless told", () => {
   stubPopover();
-  vi.spyOn(Object.getPrototypeOf(CSS) as typeof CSS, "supports").mockReturnValue(false);
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
   vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
@@ -132,14 +111,63 @@ test("without anchor positioning, any placement, in the text's direction, its ow
   expect(panel.style.left).toBe("100px");
 });
 
-test("its style: fixed in the top layer, over the browser's popover defaults, flipping when there's no room", () => {
+test("on whole device pixels: its place rounded, its size grown to the next one, so all four lines stay sharp", () => {
+  stubPopover();
+  vi.stubGlobal("devicePixelRatio", 1);
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.testid === "anchor" ? rectangle(300.7, 16.25, 100.5, 32) : rectangle(0, 0, 130.4, 313.5);
+  });
+  const { rerender } = render(<Panel shown placement={{ horizontal: "center", vertical: "end" }} />);
+  const panel = screen.getByTestId("panel");
+  expect([panel.style.minInlineSize, panel.style.minBlockSize]).toEqual(["131px", "314px"]);
+  // Centered on the anchor (66.5 − 131 / 2 = 1) and 4 under it (332.7 + 4 − 4 of its own margin).
+  expect([panel.style.left, panel.style.top]).toEqual(["1px", "333px"]);
+  // Its own measures, when the browser gives them, untouched by a running animation's scale.
+  rerender(<Panel shown={false} />);
+  vi.spyOn(window, "getComputedStyle").mockImplementation(
+    () => ({ width: "120.2px", height: "40px", marginTop: "0px", direction: "ltr" }) as CSSStyleDeclaration,
+  );
+  vi.stubGlobal("devicePixelRatio", 2);
+  rerender(<Panel shown placement={{ horizontal: "center", vertical: "end" }} />);
+  expect([panel.style.minInlineSize, panel.style.minBlockSize]).toEqual(["120.5px", "40px"]);
+  vi.unstubAllGlobals();
+});
+
+test("it marks the edge facing its anchor and the anchor's center from its own corner, for its pointer", () => {
+  stubPopover();
+  vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
+  let anchorBox = rectangle(16, 16, 32, 32);
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+    return this.dataset.testid === "anchor" ? anchorBox : rectangle(0, 0, 300, 192);
+  });
+  render(<Panel shown placement={{ horizontal: "center", vertical: "end" }} />);
+  const panel = screen.getByTestId("panel");
+  // Centered on a button at the screen's start, it was held inside the screen: the center is 32 in from its edge.
+  anchorBox = rectangle(16, 16, 32, 32);
+  fireEvent(window, new Event("resize"));
+  expect(panel.getAttribute("data-top-layer-side")).toBe("top");
+  expect(panel.style.getPropertyValue("--top-layer-anchor-x")).toBe("32px");
+  expect(panel.style.getPropertyValue("--top-layer-anchor-y")).toBe("-20px");
+  // No room below: above it, its bottom edge faces it.
+  anchorBox = rectangle(700, 16, 32, 32);
+  fireEvent(window, new Event("resize"));
+  expect(panel.getAttribute("data-top-layer-side")).toBe("bottom");
+  // Covering it (no room on either side), no edge does.
+  vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(200);
+  anchorBox = rectangle(100, 16, 32, 32);
+  fireEvent(window, new Event("resize"));
+  expect(panel.getAttribute("data-top-layer-side")).toBe("none");
+});
+
+test("its style: fixed in the top layer, over the browser's popover defaults, placed by its script alone", () => {
   const sheet = compileString('@use "top-layer"; .panel { @include top-layer.panel; }', {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(/\.panel \{[^}]*position: fixed;[^}]*inset: auto;[^}]*margin: 0;/);
-  expect(sheet).toMatch(/position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;/);
-  // Never thrown to an edge of the screen, away from its anchor: when nothing fits, it stays where it was placed.
-  expect(sheet).not.toMatch(/@position-try/);
+  expect(sheet).not.toMatch(/position-area|position-try/);
 });
 
 test("shown, a panel goes under what stays above floating panels (the bar), raised again after it, focus kept", () => {

@@ -1,8 +1,10 @@
 "use client";
-import { useId, useLayoutEffect, type RefObject } from "react";
+import { useLayoutEffect, type RefObject } from "react";
+import { floatingPointerPlace } from "@sharadox/sharadox-design-web-library/floating-pointer-place";
 import { topLayerPosition } from "@sharadox/sharadox-design-web-library/top-layer-position";
 import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 import type { TopLayerOptions } from "@sharadox/sharadox-design-web-library/top-layer/type";
+import { wholePixel, wholePixelUp } from "@sharadox/sharadox-design-web-library/whole-pixel";
 
 const ALIGNED_BELOW: TopLayerPlacement = { horizontal: "aligned", vertical: "end" };
 
@@ -26,10 +28,13 @@ function raiseAbove(anchor: HTMLElement): void {
 /**
  * Puts a floating panel (a `popover="manual"` element: a list, a picker's panel, a tip) in the browser's top layer
  * while it is shown, so no ancestor that scrolls or clips can cut it, and keeps it by its anchor: its parent element,
- * right before it in the page, so screen readers and the keyboard meet it where they did. CSS anchor positioning
- * places it where supported (the panel's `position-area`, from the `panel` style mixin); elsewhere it gets fixed
- * coordinates from its anchor's box, again on every scroll and resize and whenever either changes size. Its margins
- * are the space between the two. What stays above every floating panel (the site's bar, `data-above-floating`) is
+ * right before it in the page, so screen readers and the keyboard meet it where they did. It gets fixed coordinates
+ * from its anchor's box (`topLayerPosition`), again on every scroll and resize and whenever either changes size; its
+ * margins are the space between the two. Never CSS anchor positioning: the panel is kept on whole device pixels, its
+ * place rounded and its size grown to the next one (`wholePixel`), as a box on a fraction of a pixel draws its 1px
+ * lines smeared thinner on some sides. It marks the edge facing its anchor (`data-top-layer-side`: top, bottom, left,
+ * right or none) and the anchor's center from its own top left corner (`--top-layer-anchor-x`, `--top-layer-anchor-y`),
+ * for a pointer (`FloatingFrame`). What stays above every floating panel (the site's bar, `data-above-floating`) is
  * raised again above it once it is shown.
  *
  * @example
@@ -42,8 +47,6 @@ export function useTopLayer(
   shown: boolean,
   { placement = ALIGNED_BELOW, matchWidth = false }: TopLayerOptions = {},
 ): void {
-  // A dashed name of its own, from React's id (which has characters a CSS name can't).
-  const name = `--top-layer-${useId().replace(/[^\w-]/g, "")}`;
   const { horizontal, vertical } = placement;
   useLayoutEffect(() => {
     const element = panel.current;
@@ -51,36 +54,43 @@ export function useTopLayer(
     const anchor = element.parentElement!;
     element.showPopover?.();
     raiseAbove(anchor);
-    const hide = () => {
-      if (element.isConnected) element.hidePopover?.();
-    };
-    if (CSS.supports("anchor-name: --a")) {
-      anchor.style.setProperty("anchor-name", name);
-      element.style.setProperty("position-anchor", name);
-      return () => {
-        anchor.style.removeProperty("anchor-name");
-        element.style.removeProperty("position-anchor");
-        hide();
-      };
-    }
     const follow = () => {
       const around = anchor.getBoundingClientRect();
-      if (matchWidth) element.style.setProperty("inline-size", `${around.width}px`);
+      if (matchWidth) element.style.setProperty("inline-size", `${wholePixel(around.width)}px`);
+      // Its own size, measured afresh (not the one it was last grown to), then grown to whole pixels. The style's,
+      // where the browser gives it, as a running animation's scale doesn't change it.
+      element.style.removeProperty("min-inline-size");
+      element.style.removeProperty("min-block-size");
       const own = element.getBoundingClientRect();
       const style = getComputedStyle(element);
+      const width = wholePixelUp(parseFloat(style.width) || own.width);
+      const height = wholePixelUp(parseFloat(style.height) || own.height);
+      element.style.setProperty("min-inline-size", `${width}px`);
+      element.style.setProperty("min-block-size", `${height}px`);
       const margin = (side: "Top" | "Right" | "Bottom" | "Left") => parseFloat(style[`margin${side}`]) || 0;
-      const { top, left } = topLayerPosition(
+      const coordinates = topLayerPosition(
         around,
-        {
-          width: own.width + margin("Left") + margin("Right"),
-          height: own.height + margin("Top") + margin("Bottom"),
-        },
+        { width: width + margin("Left") + margin("Right"), height: height + margin("Top") + margin("Bottom") },
         { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight },
         { horizontal, vertical },
         getComputedStyle(anchor).direction === "rtl",
       );
+      const top = wholePixel(coordinates.top);
+      const left = wholePixel(coordinates.left);
       element.style.setProperty("top", `${top}px`);
       element.style.setProperty("left", `${left}px`);
+      const boxLeft = left + margin("Left");
+      const boxTop = top + margin("Top");
+      const place = floatingPointerPlace(around, {
+        left: boxLeft,
+        top: boxTop,
+        right: boxLeft + width,
+        bottom: boxTop + height,
+      });
+      element.setAttribute("data-top-layer-side", place?.side ?? "none");
+      if (!place) return;
+      element.style.setProperty("--top-layer-anchor-x", `${wholePixel(place.x)}px`);
+      element.style.setProperty("--top-layer-anchor-y", `${wholePixel(place.y)}px`);
     };
     follow();
     // Scrolling anywhere (a scroll doesn't bubble: caught on its way down) moves the anchor.
@@ -93,7 +103,7 @@ export function useTopLayer(
       removeEventListener("scroll", follow, { capture: true });
       removeEventListener("resize", follow);
       resized.disconnect();
-      hide();
+      if (element.isConnected) element.hidePopover?.();
     };
-  }, [panel, shown, name, horizontal, vertical, matchWidth]);
+  }, [panel, shown, horizontal, vertical, matchWidth]);
 }

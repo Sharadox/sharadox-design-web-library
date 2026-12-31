@@ -48,6 +48,8 @@ export interface NotificationBellProperties extends Omit<
   panel?: PartProperties;
   /** Its panel's pointer, aiming at the bell while open (`FloatingPointer`): on by default. */
   pointer?: boolean;
+  /** Open from the start (its panel showing at once, nothing focused): no, by default. */
+  defaultOpen?: boolean;
   /** The panel's header: its title and its buttons (`space-between`, wrapping). */
   header?: PartProperties;
   /**

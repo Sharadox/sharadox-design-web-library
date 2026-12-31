@@ -51,3 +51,39 @@ test("full screen: as wide as the screen, each part of its content wrapping its 
     /\.body\[data-full-screen\] > \.content > :where\(:not\(\[data-full-screen\]\)\) \{\s*padding-inline: max\(0px, \(100% - var\(--wrapper-width\) \+ 2 \* var\(--wrapper-padding\)\) \/ 2\);/,
   );
 });
+
+test("each column its own box: the outer lines its own, then 16 of padding, then the content; none doubled inside", () => {
+  const sheet = compiledStyle("application-body");
+  // Its outer edges are its first and last columns' lines (the content's where it has no column beside it), running
+  // its whole height, so they meet the header's and the footer's lines; between columns, each column's own line.
+  expect(sheet).toMatch(
+    /\.body \{[^}]*border-inline: var\(--line-thickness\) var\(--line-style\) var\(--foreground-border-color\);/,
+  );
+  // A body inside another's content (an area's page) draws none: the area's lines and columns are already there.
+  expect(sheet).toMatch(/\.content > \.body \{\s*border-inline-width: 0;/);
+  // The content: its line, then 16 of padding (the column's), then what it holds.
+  expect(sheet).toMatch(/\.content\[data-content=main\] \{[^}]*padding: var\(--application-body-padding\);/);
+  expect(sheet).toMatch(/\.content \{[^}]*--application-body-padding: var\(--scale-16\);/);
+});
+
+test("a part marked full bleed cancels the content's padding: it reaches the column's lines, never past them", () => {
+  render(
+    <ApplicationBody>
+      <section data-full-bleed="">Edge to Edge</section>
+    </ApplicationBody>,
+  );
+  const sheet = compiledStyle("application-body");
+  expect(sheet).toMatch(
+    /\.content > \[data-full-bleed\] \{[^}]*margin-inline: calc\(-1 \* var\(--application-body-padding\)\);/,
+  );
+  // First, it starts on the header's line; last, it ends on the footer's.
+  expect(sheet).toMatch(
+    /\.content > \[data-full-bleed\]:first-child \{[^}]*margin-block-start: calc\(-1 \* var\(--application-body-padding\)\);/,
+  );
+  expect(sheet).toMatch(
+    /\.content > \[data-full-bleed\]:last-child \{[^}]*margin-block-end: calc\(-1 \* var\(--application-body-padding\)\);/,
+  );
+  // Never wider than the content between its lines; its own side lines give way to the column's (never doubled).
+  expect(sheet).toMatch(/\.content > \[data-full-bleed\] \{[^}]*max-inline-size: none;/);
+  expect(sheet).toMatch(/\.content > \[data-full-bleed\] \{[^}]*border-inline-width: 0;/);
+});

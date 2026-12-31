@@ -12,13 +12,14 @@ import {
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { colorIcon } from "@sharadox/sharadox-design-web-library/color-icon";
 import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
-import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
-import { FloatingPointer } from "@sharadox/sharadox-design-web-library/floating-pointer";
+import { FloatingFrame } from "@sharadox/sharadox-design-web-library/floating-frame";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 import type {
   BellNotification,
   NotificationBellProperties,
 } from "@sharadox/sharadox-design-web-library/notification-bell/type";
+import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 import styles from "./index.module.scss";
 
 /** Each unit's length in seconds, from the largest down. */
@@ -33,6 +34,9 @@ const UNITS: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
 
 /** How often the times are written again while the panel is open. */
 const REFRESH_MILLISECONDS = 60_000;
+
+/** Below the bell, its start edge on the bell's (the other edge where there is no room). */
+const BELOW: TopLayerPlacement = { horizontal: "aligned", vertical: "end" };
 
 /**
  * How long ago a time was, in the locale's words ("5 minutes ago", "yesterday"), in the largest unit that fits.
@@ -60,7 +64,9 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
  * The bell beside the profile picture, keeping the latest notifications: a square icon button like any other, with the
  * unread count in its indicator over its corner (99+ past 99, the end of the end by default; its name says how many,
  * `unreadLabel`, so the drawn count is never heard twice) that opens a panel beside it (below, at its
- * end, flipping where there is no room), in the browser's top layer, a pointer aiming from it at the bell (`FloatingPointer`; `pointer={false}` leaves it out). The panel is a non-modal dialog named `label`
+ * end, flipping where there is no room), in the browser's top layer, in a `FloatingFrame` with a pointer aiming from
+ * it at the bell, the two one element (`pointer={false}` leaves the pointer out; `defaultOpen` opens it from the
+ * start). The panel is a non-modal dialog named `label`
  * that takes the focus as it opens; Escape closes it and gives the focus back to the bell, as does pressing the bell
  * again; a press outside or the focus leaving both closes it. It lists the notifications given (newest first), each
  * in its color with the role colors' icons, its message and how long ago it came (written again every minute while
@@ -92,6 +98,7 @@ export function NotificationBell({
   locale = "en",
   panel,
   pointer = true,
+  defaultOpen = false,
   header,
   list,
   item,
@@ -101,14 +108,14 @@ export function NotificationBell({
   indicator,
   ...base
 }: NotificationBellProperties) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [now, setNow] = useState(() => Date.now());
   const panelElement = useRef<HTMLDivElement>(null);
   const bellElement = useRef<HTMLSpanElement>(null);
   const panelId = useId();
   const buttonId = useId();
   const count = unreadCount(notifications);
-  useTopLayer(panelElement, open, { placement: { horizontal: "aligned", vertical: "end" } });
+  const { present, leaving, onAnimationEnd } = usePresence(open);
   useEffect(() => {
     if (!open) return;
     panelElement.current!.focus({ preventScroll: true });
@@ -174,7 +181,7 @@ export function NotificationBell({
           "aria-label": count > 0 ? `${label}, ${unreadLabel(count)}` : label,
           "aria-haspopup": "dialog" as const,
           "aria-expanded": open,
-          "aria-controls": panelId,
+          ...(present && { "aria-controls": panelId }),
           chosen: open,
           "data-notification-bell": "",
           // Its name says the count: the drawn one is never heard.
@@ -184,112 +191,114 @@ export function NotificationBell({
           onBlur: leave,
         })}
       />
-      {open && pointer && <FloatingPointer panel={panelElement} />}
-      <Box
-        color="index"
-        direction="top-to-bottom"
-        align="stretch"
-        justify="start"
-        textAlign="start"
-        gap={8}
-        padding={8}
-        state="active"
-        opaqueTransparency
-        {...defined(panelLook)}
-        backgroundColor={floatingBackgroundColor(panelLook)}
-        ref={panelElement}
-        id={panelId}
-        role="dialog"
-        aria-label={label}
-        tabIndex={-1}
-        popover="manual"
-        data-bell-panel=""
-        {...(open && { "data-open": "" })}
-        className={classNames(styles.panel, panel?.className)}
-        onKeyDown={escape}
-        onFocus={noteFocus}
-        onBlur={leave}
-      >
-        <Box
-          justify="space-between"
-          gap={8}
-          wrap="wrap"
-          {...headerPart}
-          className={classNames(styles.header, headerPart.className)}
-        >
-          <p className={styles.title}>{label}</p>
-          {onReadAll && count > 0 && (
-            <Button
-              variant="transparent"
-              {...ownProperties(inside(readAllButton), { "aria-label": readAllLabel, onClick: onReadAll })}
-            >
-              {readAllLabel}
-            </Button>
-          )}
-          {onClear && notifications.length > 0 && (
-            <Button
-              variant="transparent"
-              icon="trash"
-              {...ownProperties(inside(clearButton), { "aria-label": clearLabel, onClick: onClear })}
-            >
-              {clearLabel}
-            </Button>
-          )}
-        </Box>
-        {notifications.length === 0 ? (
-          <p className={styles.empty}>{emptyLabel}</p>
-        ) : (
+      {present && (
+        <FloatingFrame placement={BELOW} pointer={pointer} leaving={leaving} onAnimationEnd={onAnimationEnd}>
           <Box
-            as="ul"
+            color="index"
             direction="top-to-bottom"
             align="stretch"
-            gap={4}
-            {...listPart}
-            data-bell-list=""
-            className={classNames(styles.list, listPart.className)}
+            justify="start"
+            textAlign="start"
+            gap={8}
+            padding={8}
+            state="active"
+            opaqueTransparency
+            {...defined(panelLook)}
+            backgroundColor={floatingBackgroundColor(panelLook)}
+            ref={panelElement}
+            id={panelId}
+            role="dialog"
+            aria-label={label}
+            tabIndex={-1}
+            data-bell-panel=""
+            {...(open && { "data-open": "" })}
+            className={classNames(styles.panel, panel?.className)}
+            onKeyDown={escape}
+            onFocus={noteFocus}
+            onBlur={leave}
           >
-            {notifications.map((notification) => {
-              const icon = colorIcon(notification.color);
-              return (
-                <Box
-                  key={notification.id}
-                  as="li"
+            <Box
+              justify="space-between"
+              gap={8}
+              wrap="wrap"
+              {...headerPart}
+              className={classNames(styles.header, headerPart.className)}
+            >
+              <p className={styles.title}>{label}</p>
+              {onReadAll && count > 0 && (
+                <Button
                   variant="transparent"
-                  justify="start"
-                  textAlign="start"
-                  gap={8}
-                  padding={8}
-                  {...itemPart}
-                  color={item?.color ?? notification.color ?? itemColor ?? "index"}
-                  data-bell-item=""
-                  {...(!notification.read && { "data-unread": "" })}
-                  className={classNames(styles.item, itemPart.className)}
+                  {...ownProperties(inside(readAllButton), { "aria-label": readAllLabel, onClick: onReadAll })}
                 >
-                  {icon && <Icon name={icon} className={styles.icon} />}
-                  <span className={styles.body}>
-                    <span className={styles.message}>{notification.message}</span>
-                    <time className={styles.time} dateTime={new Date(notification.time).toISOString()}>
-                      {relativeTime(notification.time, now, locale)}
-                    </time>
-                  </span>
-                  {onRead && !notification.read && (
-                    <Button
-                      square
-                      icon="check"
+                  {readAllLabel}
+                </Button>
+              )}
+              {onClear && notifications.length > 0 && (
+                <Button
+                  variant="transparent"
+                  icon="trash"
+                  {...ownProperties(inside(clearButton), { "aria-label": clearLabel, onClick: onClear })}
+                >
+                  {clearLabel}
+                </Button>
+              )}
+            </Box>
+            {notifications.length === 0 ? (
+              <p className={styles.empty}>{emptyLabel}</p>
+            ) : (
+              <Box
+                as="ul"
+                direction="top-to-bottom"
+                align="stretch"
+                gap={4}
+                {...listPart}
+                data-bell-list=""
+                className={classNames(styles.list, listPart.className)}
+              >
+                {notifications.map((notification) => {
+                  const icon = colorIcon(notification.color);
+                  return (
+                    <Box
+                      key={notification.id}
+                      as="li"
                       variant="transparent"
-                      color="inherit"
-                      {...ownProperties(insidePartProperties({ ...itemPart, variant: "transparent" }, readButton), {
-                        "aria-label": readLabel,
-                        onClick: () => onRead(notification.id),
-                      })}
-                    />
-                  )}
-                </Box>
-              );
-            })}
+                      justify="start"
+                      textAlign="start"
+                      gap={8}
+                      padding={8}
+                      {...itemPart}
+                      color={item?.color ?? notification.color ?? itemColor ?? "index"}
+                      data-bell-item=""
+                      {...(!notification.read && { "data-unread": "" })}
+                      className={classNames(styles.item, itemPart.className)}
+                    >
+                      {icon && <Icon name={icon} className={styles.icon} />}
+                      <span className={styles.body}>
+                        <span className={styles.message}>{notification.message}</span>
+                        <time className={styles.time} dateTime={new Date(notification.time).toISOString()}>
+                          {relativeTime(notification.time, now, locale)}
+                        </time>
+                      </span>
+                      {onRead && !notification.read && (
+                        <Button
+                          square
+                          icon="check"
+                          variant="transparent"
+                          color="inherit"
+                          {...ownProperties(insidePartProperties({ ...itemPart, variant: "transparent" }, readButton), {
+                            "aria-label": readLabel,
+                            onClick: () => onRead(notification.id),
+                          })}
+                        />
+                      )}
+                    </Box>
+                  );
+                })}
+              </Box>
+            )}
           </Box>
-        )}
-      </Box>
+        </FloatingFrame>
+      )}
     </span>
   );
 }

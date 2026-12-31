@@ -42,41 +42,26 @@
 
 :where(.dialog[data-edge="start"]) {
   inset-inline-end: auto;
-  --drawer-from: -100% 0;
 }
 
 :where(.dialog[data-edge="end"]) {
   inset-inline-start: auto;
-  --drawer-from: 100% 0;
-}
-
-// Right to left, start is on the right and end on the left: each slides from its own side.
-:where(.dialog[data-edge="start"]):dir(rtl) {
-  --drawer-from: 100% 0;
-}
-
-:where(.dialog[data-edge="end"]):dir(rtl) {
-  --drawer-from: -100% 0;
 }
 
 :where(.dialog[data-edge="left"]) {
   right: auto;
-  --drawer-from: -100% 0;
 }
 
 :where(.dialog[data-edge="right"]) {
   left: auto;
-  --drawer-from: 100% 0;
 }
 
 :where(.dialog[data-edge="top"]) {
   bottom: auto;
-  --drawer-from: 0 -100%;
 }
 
 :where(.dialog[data-edge="bottom"]) {
   top: auto;
-  --drawer-from: 0 100%;
 }
 
 // The panel fills it and scrolls when its content doesn't fit (its line, outside what it scrolls, always whole).
@@ -134,36 +119,38 @@
   @include modal.title;
 }
 
-// It slides in from its edge as its backdrop fades in, and back out the same way (keyframes of its own: a finished
-// animation only turned around wouldn't play again). With reduced motion, none (it closes on its timer).
+// It fades in where it stands as its backdrop fades in, and back out the same way, never sliding: only its panel fades
+// (a see-through drawer would cut its glassed panel off the page behind: no blur until it is whole, then a jump), while
+// the drawer brings its shadow, its own animation's end closing it (keyframes of its own: a finished animation only
+// turned around wouldn't play again). With reduced motion, none (it closes on its timer).
 @media (prefers-reduced-motion: no-preference) {
   :where(.dialog)[open] {
-    animation: slide var(--duration) var(--easing);
+    animation: shade var(--duration) var(--easing);
   }
 
+  :where(.dialog)[open] > .panel,
   :where(.dialog)::backdrop {
     animation: fade var(--duration) var(--easing);
   }
 
   :where(.dialog)[data-closing] {
-    animation: slide-out var(--duration) var(--leaving-easing) forwards;
+    animation: shade-out var(--duration) var(--leaving-easing) forwards;
   }
 
+  :where(.dialog)[data-closing] > .panel,
   :where(.dialog)[data-closing]::backdrop {
     animation: fade-out var(--duration) var(--leaving-easing) forwards;
   }
 }
 
-@keyframes slide {
+@keyframes shade {
   from {
-    translate: var(--drawer-from);
     box-shadow: 0 var(--scale-24) var(--scale-64) transparent;
   }
 }
 
-@keyframes slide-out {
+@keyframes shade-out {
   to {
-    translate: var(--drawer-from);
     box-shadow: 0 var(--scale-24) var(--scale-64) transparent;
   }
 }

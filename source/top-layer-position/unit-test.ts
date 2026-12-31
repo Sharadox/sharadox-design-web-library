@@ -17,20 +17,20 @@ test("a list sits below its field, its start edge on the field's, the end edge i
   });
 });
 
-test("it flips above when there is no room below, and stays below when there is none above either", () => {
+test("it flips above when there is no room below, and is kept inside the viewport when there is none above either", () => {
   const low = { ...ANCHOR, top: 700 };
   expect(topLayerPosition(low, PANEL, VIEWPORT, { horizontal: "aligned", vertical: "end" }).top).toBe(500);
   const tall = { width: 300, height: 750 };
-  expect(topLayerPosition(low, tall, VIEWPORT, { horizontal: "aligned", vertical: "end" }).top).toBe(740);
+  expect(topLayerPosition(low, tall, VIEWPORT, { horizontal: "aligned", vertical: "end" }).top).toBe(50);
 });
 
-test("above, it flips below when there is no room above, and stays above when there is none below either", () => {
+test("above, it flips below when there is no room above, and is kept inside the viewport when there is none below either", () => {
   expect(topLayerPosition(ANCHOR, PANEL, VIEWPORT, { horizontal: "center", vertical: "start" }).top).toBe(140);
   expect(
     topLayerPosition({ ...ANCHOR, top: 400 }, PANEL, VIEWPORT, { horizontal: "center", vertical: "top" }).top,
   ).toBe(200);
   const tall = { width: 300, height: 750 };
-  expect(topLayerPosition(ANCHOR, tall, VIEWPORT, { horizontal: "center", vertical: "start" }).top).toBe(-650);
+  expect(topLayerPosition(ANCHOR, tall, VIEWPORT, { horizontal: "center", vertical: "start" }).top).toBe(0);
 });
 
 test("centered down its anchor, or across it", () => {

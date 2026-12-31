@@ -1,46 +1,21 @@
-@use "top-layer";
 @use "scrolling-box";
 
-// The panel's anchor: the bell and its panel, in the page's flow.
+// The panel's anchor: the bell and its panel's frame (`FloatingFrame`: below it, 8 away), in the page's flow.
 :where(.bell) {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
+  --floating-panel-gap: var(--floating-gap, var(--scale-8));
 }
 
-// In the top layer below the bell, its end edge on the bell's, spreading toward the start (the bell sits at the end of
-// a bar); flipping where there is no room. As wide as 360, never wider than the screen, scrolling when taller than it.
+// In its frame, as wide as 360 (never wider than the screen less 16 on each side), scrolling when taller than 480.
 .panel {
-  @include top-layer.panel(y-end span-x-start);
-
-  z-index: 30;
-  margin-block: var(--scale-8);
-  // 16 clear of the screen's edge it spreads toward.
-  margin-inline-start: var(--scale-16);
+  box-sizing: border-box;
   inline-size: min(360px, calc(100vw - 2 * var(--scale-16)));
   max-block-size: min(480px, calc(100dvh - 2 * var(--scale-64)));
   overflow-y: auto;
   // Its scrollbars cut by its corners, its line whole over them.
   @include scrolling-box.own-line;
-  // Hidden until open, fading in and out the same way.
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity var(--duration) var(--easing),
-    visibility var(--duration) var(--easing);
-}
-
-.panel[data-open] {
-  opacity: 1;
-  visibility: visible;
-}
-
-// Coming into the top layer as it opens, it starts from hidden, so it fades in.
-@starting-style {
-  .panel[data-open] {
-    opacity: 0;
-    visibility: hidden;
-  }
 }
 
 :where(.title) {

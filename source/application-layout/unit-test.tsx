@@ -32,9 +32,22 @@ test("nothing before or after when none is given", () => {
   expect(container.firstElementChild!.children).toHaveLength(3);
 });
 
-test("its footer's line runs edge to edge; its contents are wrapped, 16 inside the wrapper's edges", () => {
+test("its footer is built as the header is: its line edge to edge, one wrapped box with its own 16 of padding inside", () => {
+  render(
+    <ApplicationLayout header={<header>Header</header>} footer={<p>Footer</p>}>
+      Page
+    </ApplicationLayout>,
+  );
+  const footer = screen.getByRole("contentinfo");
+  // One box inside it, holding its sections: what the developer tools show for the header's row.
+  expect(footer.children).toHaveLength(1);
+  expect(footer.firstElementChild!.textContent).toBe("Footer");
   const sheet = compiledStyle("application-layout");
   expect(sheet).toMatch(
-    /\.footer \{[^}]*padding-inline: max\(var\(--scale-16\), \(100% - var\(--wrapper-width\)\) \/ 2 \+ var\(--scale-16\)\);/,
+    /\.footer \{[^}]*border-block-start: var\(--line-thickness\) var\(--line-style\) var\(--foreground-border-color\);/,
+  );
+  expect(sheet).not.toMatch(/\.footer \{[^}]*padding/);
+  expect(sheet).toMatch(
+    /\.row \{[^}]*box-sizing: border-box;[^}]*inline-size: 100%;[^}]*max-inline-size: var\(--wrapper-width\);[^}]*margin-inline: auto;[^}]*padding: var\(--scale-16\);[^}]*gap: var\(--scale-16\);/,
   );
 });

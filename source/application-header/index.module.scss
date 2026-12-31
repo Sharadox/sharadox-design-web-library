@@ -1,3 +1,4 @@
+@use "presence";
 @use "bar-surface";
 
 // The floating surface: the page's color at its pressed tint's alpha mirrored (opaque transparency: 15% becomes 85%),
@@ -87,7 +88,7 @@
 }
 
 // The phone's menu: the whole screen under the header (whose line is above it), over everything on the page, on the
-// floating surface, 16 in, scrolling when long.
+// floating surface, 16 in, scrolling when long; fading in and out where it stands (its own opacity: its blur stays).
 .menu {
   position: fixed;
   z-index: 1;
@@ -100,6 +101,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   @include floating-surface;
+  @include presence.presence;
 }
 
 // The menu button's icon goes out shrinking and fading, then the other comes in the same way back.

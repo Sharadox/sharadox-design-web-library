@@ -134,7 +134,19 @@ test("the phone's menu button opens the menu under it, and closes it; a link tap
   fireEvent.click(toggle);
   expect(screen.getByRole("button", { name: "Close the Menu" }).getAttribute("aria-expanded")).toBe("true");
   fireEvent.click(screen.getByRole("link", { name: "Portfolio" }));
+  // It fades out where it stands (out of reach meanwhile), then goes.
+  const menu = document.getElementById(toggle.getAttribute("aria-controls")!)!;
+  expect(menu.hasAttribute("data-leaving")).toBe(true);
+  expect(menu.hasAttribute("inert")).toBe(true);
+  fireEvent.animationEnd(menu);
   expect(screen.queryByRole("link", { name: "Portfolio" })).toBeNull();
+});
+
+test("its menu fades in and out where it stands, never sliding", () => {
+  const sheet = compiledStyle("application-header");
+  expect(sheet).toMatch(/\.menu \{[^}]*animation: presence-in var\(--duration\) var\(--easing\) both;/);
+  expect(sheet).toMatch(/\.menu\[data-leaving\] \{\s*animation: presence-out/);
+  expect(sheet).not.toMatch(/\.menu \{[^}]*--presence-(translate|scale)/);
 });
 
 test("its menu fills the screen under it and holds the page still, its scrollbar's room kept; buttons in it stay", () => {
@@ -153,8 +165,9 @@ test("its menu fills the screen under it and holds the page still, its scrollbar
   expect(screen.getByRole("link", { name: "Privacy" })).toBeTruthy();
   // A button of its own row (the settings) closes it, as a link in it does.
   fireEvent.click(screen.getByRole("button", { name: "Settings" }));
-  expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull();
   expect(root.hasAttribute("data-scroll-locked")).toBe(false);
+  fireEvent.animationEnd(screen.getByRole("link", { name: "Privacy" }).parentElement!);
+  expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull();
   const sheet = compiledStyle("application-header");
   expect(sheet).toMatch(
     /\.menu \{[^}]*position: fixed;[^}]*inset: var\(--application-header-block-size, 65px\) 0 0;[^}]*overflow-y: auto;/,

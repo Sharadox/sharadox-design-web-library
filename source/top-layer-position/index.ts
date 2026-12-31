@@ -6,10 +6,10 @@ import type {
 } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 
 /**
- * Where a panel in the top layer goes beside its anchor, for browsers without CSS anchor positioning: the same
- * placement the style sheet's `position-area` gives. Down, it flips to the other side when there is no room and the
- * other side has some; across, beside it flips the same way, aligned it takes the anchor's other edge, and it is
- * always kept inside the viewport. The panel's size includes its margins (the space between the two).
+ * Where a panel in the top layer goes beside its anchor (`useTopLayer`). Down, it flips to the other side when there
+ * is no room and the other side has some, and is kept inside the viewport when neither has; across, beside it flips
+ * the same way, aligned it takes the anchor's other edge, centered it is centered on it, and it is always kept inside
+ * the viewport. The panel's size includes its margins (the space between the two).
  *
  * @example
  * const { top, left } = topLayerPosition(field.getBoundingClientRect(), { width: 240, height: 280 }, { width: 1280, height: 800 }, { horizontal: "aligned", vertical: "end" });
@@ -51,5 +51,8 @@ export function topLayerPosition(
     const [first, other] = sides[chosen];
     left = !fits(first) && fits(other) ? other : first;
   }
-  return { top, left: Math.max(0, Math.min(left, viewport.width - panel.width)) };
+  return {
+    top: Math.max(0, Math.min(top, viewport.height - panel.height)),
+    left: Math.max(0, Math.min(left, viewport.width - panel.width)),
+  };
 }

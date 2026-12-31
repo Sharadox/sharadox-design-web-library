@@ -1,40 +1,43 @@
-@use "presence";
-
-// In the top layer by its panel, at the place its script gives (left and top), over the browser's popover defaults: a
-// box 16 wide and 8 tall cutting the shape to its upper half, turned toward its button; it comes and goes with its
-// panel, fading.
+// In its frame, over the gap between the panel and the button: a box 16 wide and 8 tall cutting the shape to its upper
+// half, its center 4 outside the edge facing the button (the frame's side) and in line with the button's center (held
+// to the edge's straight part, `--floating-pointer-x`/`-y`), turned toward the button. Physical sides, as the frame's
+// script measures them.
 .pointer {
-  position: fixed;
-  z-index: 20;
-  inset: auto;
+  position: absolute;
+  top: calc(-1 * var(--scale-8));
+  left: calc(var(--floating-pointer-x) - var(--scale-8));
   box-sizing: border-box;
   inline-size: var(--scale-16);
   block-size: var(--scale-8);
-  margin: 0;
-  padding: 0;
   overflow: hidden;
-  border: 0;
-  background: none;
   pointer-events: none;
-
-  @include presence.presence;
 }
 
-// Its tip up when it sits on the panel's top edge; turned for the others.
-.pointer[data-side="bottom"] {
+[data-top-layer-side="top"] > .pointer {
+  top: calc(-1 * var(--scale-8));
+  left: calc(var(--floating-pointer-x) - var(--scale-8));
+}
+
+[data-top-layer-side="bottom"] > .pointer {
+  top: 100%;
+  left: calc(var(--floating-pointer-x) - var(--scale-8));
   rotate: 180deg;
 }
 
-.pointer[data-side="left"] {
+[data-top-layer-side="left"] > .pointer {
+  top: calc(var(--floating-pointer-y) - var(--scale-4));
+  left: calc(-1.5 * var(--scale-8));
   rotate: -90deg;
 }
 
-.pointer[data-side="right"] {
+[data-top-layer-side="right"] > .pointer {
+  top: calc(var(--floating-pointer-y) - var(--scale-4));
+  left: calc(100% - var(--scale-4));
   rotate: 90deg;
 }
 
 // No edge faces the button (the panel covers it): nothing to show.
-.pointer[data-side="none"] {
+[data-top-layer-side="none"] > .pointer {
   visibility: hidden;
 }
 
@@ -48,6 +51,6 @@
   inline-size: calc(var(--scale-16) / 1.414214);
   block-size: calc(var(--scale-16) / 1.414214);
   background: var(--floating-pointer-color);
-  border-top-left-radius: min(var(--floating-pointer-corner, var(--corner-radius)) / 2, var(--scale-4));
+  border-top-left-radius: min(var(--corner-radius) / 2, var(--scale-4));
   rotate: 45deg;
 }

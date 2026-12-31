@@ -41,17 +41,22 @@ test("its trigger says what it opens; a press opens the panel by it and moves th
   fireEvent.click(trigger());
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
   expect(trigger().getAttribute("aria-controls")).toBe(panel().id);
-  // Named by its trigger, in the top layer, a non-modal dialog.
+  // Named by its trigger, in the top layer (in its frame, with its pointer), a non-modal dialog.
   expect(panel().getAttribute("aria-labelledby")).toBe(trigger().id);
-  expect(panel().getAttribute("popover")).toBe("manual");
+  expect(panel().parentElement!.getAttribute("popover")).toBe("manual");
+  expect(panel().parentElement!.hasAttribute("data-floating-frame")).toBe(true);
+  expect(panel().hasAttribute("popover")).toBe(false);
   expect(panel().hasAttribute("aria-modal")).toBe(false);
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Copy" }));
   // Pressed again, it closes, the focus staying on the trigger.
   trigger().focus();
   fireEvent.click(trigger());
   expect(trigger().getAttribute("aria-expanded")).toBe("false");
-  expect(panel().hasAttribute("data-leaving")).toBe(true);
+  // It leaves as one with its pointer: the frame goes the way it came, and its own animation's end lets it go.
+  expect(panel().parentElement!.hasAttribute("data-leaving")).toBe(true);
   fireEvent.animationEnd(panel());
+  expect(screen.queryByRole("dialog")).not.toBeNull();
+  fireEvent.animationEnd(panel().parentElement!);
   expect(screen.queryByRole("dialog")).toBeNull();
 });
 
@@ -157,7 +162,7 @@ test("controlled: `open` decides, and every change is only asked for", () => {
   expect(screen.getByRole("dialog")).toBeTruthy();
   press("Escape");
   expect(change).toHaveBeenLastCalledWith(false);
-  expect(panel().hasAttribute("data-leaving")).toBe(false);
+  expect(panel().parentElement!.hasAttribute("data-leaving")).toBe(false);
 });
 
 test("what is inside can close it, the focus going back to the trigger", () => {
@@ -231,7 +236,7 @@ test("a name of its own wins over its trigger's", () => {
 test("it builds on Box: every base property reaches its panel and wins over its defaults", () => {
   buildsOnBox(
     (base) => draw({ defaultOpen: true, ...base }),
-    () => document.querySelector("[popover][role=dialog]")!,
+    () => document.querySelector("[data-floating-frame] > [role=dialog]")!,
     {
       floating: true,
     },
@@ -255,22 +260,18 @@ test("the caller's key handler runs first; one that prevents the default keeps t
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
 });
 
-test("its style: in the top layer by its trigger, a little away from it, flipping, coming and going", () => {
+test("its style: its frame keeps the gap its piece sets; its panel scrolls itself, never wider than 400", () => {
   const css = compile(join(process.cwd(), "source/popover/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(css).toMatch(/position-area: var\(--top-layer-y\) var\(--top-layer-x\)/);
-  expect(css).toMatch(/position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline/);
-  // 8 from its trigger (or the gap the piece around it sets: a header's 16), and 16 from the screen's edges.
-  expect(css).toMatch(/margin-block: var\(--floating-panel-gap\);\s*margin-inline: var\(--scale-16\);/);
-  // Its anchor takes the gap the piece around it sets (8 by default); inside its panel, a nested one is 8 again.
+  // Its anchor takes the gap the piece around it sets (8 by default), for its frame.
   expect(css).toMatch(/\.anchor\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/);
-  expect(css).toMatch(/\.panel \{[^}]*--floating-gap: initial;/);
-  expect(css).toMatch(/max-inline-size: min\(400px, 100vw - 2 \* var\(--scale-16\)\)/);
-  expect(css).toMatch(/animation: presence-in/);
-  // Every placement on each axis.
-  expect(css).toMatch(/\[data-horizontal=start\][^{]*\{\s*--top-layer-x: x-start/);
-  expect(css).toMatch(/\[data-vertical=center\][^{]*\{\s*--top-layer-y: span-all/);
+  expect(css).toMatch(
+    /\.panel \{[^}]*inline-size: max-content;[^}]*max-inline-size: min\(400px, 100vw - 2 \* var\(--scale-16\)\)/,
+  );
+  expect(css).toMatch(/\.panel \{[^}]*overflow-y: auto;/);
+  // The frame moves and fades it: nothing of its own, and no placement of its own.
+  expect(css).not.toMatch(/presence-in|position-area|--top-layer-x/);
 });
 
 test("it stays mounted while its parent's state changes, and a rerender keeps the focus where it is", () => {
@@ -373,12 +374,13 @@ test("its buttons line their words up at their start, as in every dropdown; one'
   expect(screen.getByRole("button", { name: "Share" }).getAttribute("data-justify")).not.toBe("start");
 });
 
-test("a pointer aims from its panel at its trigger, by default: in the same anchor, right before the panel", () => {
+test("a pointer aims from its panel at its trigger, by default: in the panel's frame, right before the panel", () => {
   render(draw());
   fireEvent.click(trigger());
   const pointer = document.querySelector("[data-floating-pointer]")!;
   expect(pointer.nextElementSibling).toBe(panel());
-  expect(pointer.parentElement!.contains(trigger())).toBe(true);
+  expect(pointer.parentElement!.hasAttribute("data-floating-frame")).toBe(true);
+  expect(pointer.parentElement!.parentElement!.contains(trigger())).toBe(true);
   cleanup();
   render(draw({ pointer: false }));
   fireEvent.click(trigger());

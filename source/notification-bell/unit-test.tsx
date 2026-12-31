@@ -77,7 +77,8 @@ test("a square icon button (outlined, index, 32, following the pointer) with the
   expect(indicator.getAttribute("data-indicator-vertical")).toBe("end");
   expect(button.getAttribute("aria-haspopup")).toBe("dialog");
   expect(button.getAttribute("aria-expanded")).toBe("false");
-  expect(button.getAttribute("aria-controls")).toBe(panel().id);
+  // Closed, its panel isn't in the page, so it controls none.
+  expect(button.hasAttribute("aria-controls")).toBe(false);
   expect(button.getAttribute("data-variant")).toBe("outlined");
   expect(button.getAttribute("data-color")).toBe("index");
   expect(button.getAttribute("data-size")).toBe("32");
@@ -85,7 +86,7 @@ test("a square icon button (outlined, index, 32, following the pointer) with the
   // Always a square icon button, whatever the count: the count sits over its corner, not beside the icon.
   expect(button.hasAttribute("data-square")).toBe(true);
   expect(button.querySelector("[data-badge]")).toBeNull();
-  expect(panel().hasAttribute("data-open")).toBe(false);
+  expect(document.querySelector("[data-bell-panel]")).toBeNull();
 });
 
 test("nothing unread: no indicator, named alone; over 99, 99+; with a section, not square", () => {
@@ -115,7 +116,10 @@ test("pressing it opens a dialog beside it, in the top layer, in its look, activ
   fireEvent.click(bell());
   const dialog = screen.getByRole("dialog", { name: "Notifications" });
   expect(dialog).toBe(panel());
-  expect(dialog.getAttribute("popover")).toBe("manual");
+  // In the top layer in its frame, with its pointer: one element.
+  expect(dialog.parentElement!.getAttribute("popover")).toBe("manual");
+  expect(dialog.parentElement!.hasAttribute("data-floating-frame")).toBe(true);
+  expect(bell().getAttribute("aria-controls")).toBe(dialog.id);
   expect(dialog.hasAttribute("data-open")).toBe(true);
   expect(dialog.getAttribute("data-variant")).toBe("filled");
   expect(dialog.getAttribute("data-color")).toBe("brand");
@@ -136,7 +140,7 @@ test("an outlined bell's panel is outlined on the background's tint", () => {
   expect(panel().getAttribute("data-opaque-transparency")).toBe("");
   expect(bell().hasAttribute("data-opaque-transparency")).toBe(false);
   cleanup();
-  render(<Bell variant="inline" />);
+  render(<Bell variant="inline" defaultOpen />);
   expect(panel().getAttribute("data-variant")).toBe("outlined");
 });
 
@@ -160,7 +164,7 @@ test("it lists the latest, each in its color with its icon, its time, unread one
 });
 
 test("its times are in the given locale", () => {
-  render(<Bell locale="pt" />);
+  render(<Bell locale="pt" defaultOpen />);
   expect(panel().querySelector("time")!.textContent).toBe("há 5 minutos");
 });
 
@@ -270,9 +274,25 @@ test("its times stay fresh while it is open", () => {
   expect(panel().querySelector("time")!.textContent).toBe("7 minutes ago");
 });
 
-test("its panel sits below, at the bell's end, flipping where there is no room, 16 clear of the screen's edge", () => {
-  expect(compiledStyle("notification-bell")).toMatch(/\.panel \{[^}]*position-area: y-end span-x-start/);
-  expect(compiledStyle("notification-bell")).toMatch(/\.panel \{[^}]*margin-inline-start: var\(--scale-16\)/);
+test("its panel sits in its frame below the bell, 8 away (or the gap its piece sets), 360 wide at most", () => {
+  expect(compiledStyle("notification-bell")).toMatch(
+    /\.bell\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/,
+  );
+  expect(compiledStyle("notification-bell")).toMatch(
+    /\.panel \{[^}]*inline-size: min\(360px, 100vw - 2 \* var\(--scale-16\)\);/,
+  );
+  expect(compiledStyle("notification-bell")).not.toMatch(/position-area|transition/);
+});
+
+test("open from the start, it shows its panel at once; closed, it leaves as it came, then goes", () => {
+  vi.useFakeTimers();
+  render(<Bell defaultOpen />);
+  expect(bell().getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(bell());
+  expect(panel().parentElement!.hasAttribute("data-leaving")).toBe(true);
+  act(() => vi.advanceTimersByTime(400));
+  expect(document.querySelector("[data-bell-panel]")).toBeNull();
+  vi.useRealTimers();
 });
 
 test("its indicator stays 16 whatever the bell's size, anywhere and in any look (its own part)", () => {
@@ -348,12 +368,12 @@ test("its parts build on Box", () => {
     clearLabel: "Clear",
   };
   buildsOnBox(
-    (panelPart) => <Bell panel={panelPart} />,
+    (panelPart) => <Bell panel={panelPart} defaultOpen />,
     () => panel(),
     { floating: true },
   );
   buildsOnBox(
-    (header) => <Bell header={header} />,
+    (header) => <Bell header={header} defaultOpen />,
     () => panel().firstElementChild!,
   );
   buildsOnBox(
@@ -363,25 +383,25 @@ test("its parts build on Box", () => {
     { without: ["indicator"] },
   );
   buildsOnBox(
-    (list) => <Bell list={list} />,
+    (list) => <Bell list={list} defaultOpen />,
     () => panel().querySelector("[data-bell-list]")!,
   );
   buildsOnBox(
-    (item) => <Bell item={item} />,
+    (item) => <Bell item={item} defaultOpen />,
     () => panel().querySelector("[data-bell-item]")!,
   );
   buildsOnBox(
-    (readButton) => <Bell {...callbacks} readButton={readButton} />,
+    (readButton) => <Bell {...callbacks} readButton={readButton} defaultOpen />,
     () => screen.getAllByLabelText("Read")[0]!,
     { without: ["as"] },
   );
   buildsOnBox(
-    (readAllButton) => <Bell {...callbacks} readAllButton={readAllButton} />,
+    (readAllButton) => <Bell {...callbacks} readAllButton={readAllButton} defaultOpen />,
     () => screen.getByLabelText("Read All"),
     { without: ["as"] },
   );
   buildsOnBox(
-    (clearButton) => <Bell {...callbacks} clearButton={clearButton} />,
+    (clearButton) => <Bell {...callbacks} clearButton={clearButton} defaultOpen />,
     () => screen.getByLabelText("Clear"),
     { without: ["as"] },
   );
