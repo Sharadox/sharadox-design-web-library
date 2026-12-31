@@ -4,8 +4,8 @@
 // holds. Its outer edges are its first and last columns' lines (the content's, where no column is beside it), running
 // its whole height so they meet the header's and the footer's lines; between two columns, the side column's own line.
 .body {
+  position: relative;
   box-sizing: border-box;
-  border-inline: var(--line-thickness) var(--line-style) var(--foreground-border-color);
   display: flex;
   flex: 1 0 auto;
   align-items: stretch;
@@ -25,9 +25,19 @@
   padding-inline: max(0px, (100% - var(--wrapper-width) + 2 * var(--wrapper-padding)) / 2);
 }
 
+// Its outer lines, drawn over its edges (taking no room: its columns' contents stay 16 in from its edges, lined up with
+// the header's row), above what its columns draw.
+.body::after {
+  position: absolute;
+  inset: 0;
+  border-inline: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+  pointer-events: none;
+  content: "";
+}
+
 // A body inside another's content (an area's page) draws no outer lines: the area's are already there.
-.content > .body {
-  border-inline-width: 0;
+.content > .body::after {
+  content: none;
 }
 
 .content {
