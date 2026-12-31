@@ -97,6 +97,9 @@ test("its style: square, its row wrapped like the header's, 32 high, 16 in at it
   );
   expect(sheet).toMatch(/\.row \{[^}]*min-block-size: var\(--scale-32\);[^}]*padding-inline: var\(--scale-16\);/);
   expect(sheet).toMatch(/\.row \{[^}]*gap: var\(--scale-16\);/);
+  // No line of its own: its row lines up with the header's to the pixel.
+  expect(sheet).toMatch(/\.bar \{[^}]*border: 0;/);
+  expect(sheet).toMatch(/\.bar \{[^}]*padding: 0;/);
   expect(sheet).toMatch(/\.text \{[^}]*flex: 1 1 auto;[^}]*text-align: start;/);
   // It comes and goes with a fade.
   expect(sheet).toMatch(/\.bar \{[^}]*animation: presence-in/);
