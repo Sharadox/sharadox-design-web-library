@@ -192,4 +192,8 @@ test("its More (three dots) opens the same dropdown as every other: outlined in 
   expect(menu.getAttribute("data-background-color")).toBe("background");
   expect(menu.parentElement!.hasAttribute("data-floating-frame")).toBe(true);
   expect(menu.parentElement!.querySelector(":scope > [data-floating-pointer]")).not.toBeNull();
+  // Placed as every dropdown is: below its button, centered on it (kept 16 from the screen's edges), its pointer on it.
+  expect(
+    screen.getByRole("button", { name: "More" }).closest("[data-horizontal]")!.getAttribute("data-horizontal"),
+  ).toBe("center");
 });

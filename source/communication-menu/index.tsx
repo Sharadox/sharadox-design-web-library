@@ -17,7 +17,8 @@ import styles from "./index.module.scss";
  * end (hidden at 0, 99+ past 99; its name says the count, so it is never heard twice), opening a panel (`Popover`)
  * that lists them, newest first, each a transparent row leading where it refers to (and marking it read), with how
  * long ago it came, the unread ones marked; each has its own icon buttons to mark it read or unread and to delete it.
- * Its More button (three dots) opens Mark All as Read, Mark All as Unread and Delete All, which asks first in a dialog.
+ * Its More button (three dots) opens Mark All as Read, Mark All as Unread and Delete All (which asks first in a dialog)
+ * in the same dropdown as every other: below it, centered on it (kept 16 from the screen's edges), its pointer on it.
  * Data only: where they come from and what each action does is the site's (`useBrowserCommunications` keeps them in
  * the browser for a visitor signed out).
  *
@@ -82,7 +83,6 @@ export function CommunicationMenu({
                   size={32}
                   icon="more-horizontal"
                   aria-label={words.more}
-                  horizontal="end"
                   items={[
                     { label: words.markAllRead, icon: "check", onSelect: onReadAll },
                     { label: words.markAllUnread, icon: "email", onSelect: onUnreadAll },
