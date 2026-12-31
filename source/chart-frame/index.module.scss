@@ -53,7 +53,7 @@
 }
 
 .bubble {
-  @include top-layer.panel(y-start span-all);
+  @include top-layer.panel;
 
   z-index: 30;
   margin: var(--scale-8);

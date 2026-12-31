@@ -1,0 +1,107 @@
+@use "top-layer";
+
+// In the top layer by its button, at the gap the piece around it sets (a header's 16, else 8) and 16 from the
+// screen's edges, never wider or taller than the screen less those; a column its panel fills, the panel scrolling
+// itself. Nothing of its own shows: its panel draws the look, its pointer the triangle.
+.frame {
+  @include top-layer.panel;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin-block: var(--floating-panel-gap, var(--floating-gap, var(--scale-8)));
+  margin-inline: var(--scale-16);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  inline-size: max-content;
+  max-inline-size: calc(100vw - 2 * var(--scale-16));
+  max-block-size: calc(100dvh - 2 * var(--scale-16));
+  // The button's center along the edge facing it, held to that edge's straight part (past its corners' curves).
+  --floating-pointer-x: clamp(
+    var(--corner-radius) + var(--scale-8),
+    var(--top-layer-anchor-x, 50%),
+    100% - var(--corner-radius) - var(--scale-8)
+  );
+  --floating-pointer-y: clamp(
+    var(--corner-radius) + var(--scale-8),
+    var(--top-layer-anchor-y, 50%),
+    100% - var(--corner-radius) - var(--scale-8)
+  );
+  // It grows out of the pointer's tip, and shrinks back into it: the frame scales, what it holds fades (a see-through
+  // frame would cut its glassed panel off the page behind: no blur until it is whole, then a jump).
+  animation: floating-frame-in var(--duration) var(--easing) both;
+}
+
+.frame > * {
+  // What opens inside it keeps 8 again.
+  --floating-gap: initial;
+  --floating-panel-gap: initial;
+  animation: floating-frame-fade-in var(--duration) var(--easing) both;
+}
+
+.frame > :not([data-floating-pointer]) {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  margin: 0;
+}
+
+.frame[data-leaving] {
+  animation: floating-frame-out var(--duration) var(--leaving-easing) both;
+}
+
+.frame[data-leaving] > * {
+  animation: floating-frame-fade-out var(--duration) var(--leaving-easing) both;
+}
+
+// The pointer's tip: 8 outside the edge facing the button, in line with the button's center.
+.frame[data-top-layer-side="top"] {
+  transform-origin: var(--floating-pointer-x) calc(-1 * var(--scale-8));
+}
+
+.frame[data-top-layer-side="bottom"] {
+  transform-origin: var(--floating-pointer-x) calc(100% + var(--scale-8));
+}
+
+.frame[data-top-layer-side="left"] {
+  transform-origin: calc(-1 * var(--scale-8)) var(--floating-pointer-y);
+}
+
+.frame[data-top-layer-side="right"] {
+  transform-origin: calc(100% + var(--scale-8)) var(--floating-pointer-y);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame,
+  .frame > *,
+  .frame[data-leaving],
+  .frame[data-leaving] > * {
+    animation: none;
+  }
+}
+
+@keyframes floating-frame-in {
+  from {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes floating-frame-out {
+  to {
+    transform: scale(0.9);
+  }
+}
+
+@keyframes floating-frame-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes floating-frame-fade-out {
+  to {
+    opacity: 0;
+  }
+}

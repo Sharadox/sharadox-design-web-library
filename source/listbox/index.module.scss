@@ -7,7 +7,6 @@
 .list {
   @include top-layer.panel;
 
-  inline-size: anchor-size(width, 0px);
   max-block-size: 280px;
   margin-block: var(--scale-4);
   overflow-y: auto;

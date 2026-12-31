@@ -10,6 +10,7 @@ import {
 } from "@sharadox/sharadox-design-web-library/box";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { floatingBackgroundColor } from "@sharadox/sharadox-design-web-library/floating-variant";
+import { useWholePixelPlace } from "@sharadox/sharadox-design-web-library/whole-pixel-place";
 import { useScrollLock } from "@sharadox/sharadox-design-web-library/scroll-lock";
 import type { ModalProperties } from "@sharadox/sharadox-design-web-library/modal/type";
 
@@ -62,6 +63,8 @@ export function Modal({
   }
   // The page behind holds still while it is open and while it leaves, its gutter kept with the track's look.
   useScrollLock(open || leaving);
+  // On whole device pixels while shown (centered or at its edge by its style), so its line is as sharp on every side.
+  useWholePixelPlace(dialog, open || leaving);
   const finish = () => {
     dialog.current!.close();
     setLeaving(false);

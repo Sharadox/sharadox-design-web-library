@@ -13,11 +13,10 @@ import {
 import { classNames } from "@sharadox/web-library/class-name";
 import { Box, ownProperties } from "@sharadox/sharadox-design-web-library/box";
 import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
-import { FloatingPointer } from "@sharadox/sharadox-design-web-library/floating-pointer";
+import { FloatingFrame } from "@sharadox/sharadox-design-web-library/floating-frame";
 import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
 import { focusableElements } from "@sharadox/sharadox-design-web-library/focusable";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
-import { useTopLayer } from "@sharadox/sharadox-design-web-library/top-layer";
 import type { PopoverProperties, PopoverTriggerAttributes } from "@sharadox/sharadox-design-web-library/popover/type";
 import styles from "./index.module.scss";
 
@@ -25,11 +24,12 @@ import styles from "./index.module.scss";
  * A panel anchored to any trigger (a button, a link, an avatar…): anything in it, in the browser's top layer, so no
  * ancestor that scrolls or clips can cut it, anywhere around its trigger (`horizontal`, `vertical`; below and centered
  * on it by default, 8 away, or the gap the piece around it sets with `--floating-gap`: a header's 16), flipping to the
- * other side when there is no room, and moved only as far as needed to stay 16 from the screen's edges. Its buttons
- * line their words up at their start, as in every dropdown (`ButtonDefault`; one's own alignment wins). A pointer
- * (`FloatingPointer`: a small triangle in its line color, its tip in the corner style) aims from it at its trigger, in
- * the gap between them, even where it was moved to stay on the screen (`pointer={false}` leaves it out). The base
- * other floating panels build on.
+ * other side when there is no room, moved only as far as needed to stay 16 from the screen's edges, and always on
+ * whole device pixels, so its line is as sharp on every side (`FloatingFrame`). Its buttons line their words up at
+ * their start, as in every dropdown (`ButtonDefault`; one's own alignment wins). A pointer (`FloatingPointer`: a small
+ * triangle in its line color, its tip in the corner style) aims from it at its trigger, in the gap between them, even
+ * where it was moved to stay on the screen (`pointer={false}` leaves it out); the two are one element. The base other
+ * floating panels build on.
  *
  * A press on its trigger opens it (or closes it); it can also be `open` by the caller's decision (`onOpenChange` asks
  * for each change). Opening moves the focus in: to what is marked `data-autofocus`, else the first thing the keyboard
@@ -44,8 +44,8 @@ import styles from "./index.module.scss";
  * It builds on Box: every base property reaches its panel (outlined, index, active, padded 16, a column 8 apart, on the
  * `background` color's see-through tint with opaque transparency, its alphas mirrored (15% becomes 85%;
  * `opaqueTransparency={false}` turns it off), like every floating panel, a filled one in its own fill; an inline one,
- * which would float as bare text, outlined) and wins. It comes and goes like every floating panel (a fade and a small move,
- * none under reduced motion).
+ * which would float as bare text, outlined) and wins. It comes and goes like every dropdown, as one with its pointer:
+ * growing out of the pointer's tip as it fades in, shrinking back into it as it fades out (none under reduced motion).
  *
  * @example
  * <Popover trigger={(attributes) => <Button {...attributes}>Share</Button>}>
@@ -74,7 +74,6 @@ export function Popover({
   const root = useRef<HTMLSpanElement>(null);
   const panel = useRef<HTMLElement>(null);
   const { present, leaving, onAnimationEnd } = usePresence(open);
-  useTopLayer(panel, present, { placement: { horizontal, vertical } });
   const setOpen = (next: boolean) => {
     if (given === undefined) setOwn(next);
     onOpenChange?.(next);
@@ -168,37 +167,40 @@ export function Popover({
       }}
     >
       {shownTrigger}
-      {present && pointer && <FloatingPointer panel={panel} leaving={leaving} />}
       {present && (
-        <Box
-          color="index"
-          state="active"
-          direction="top-to-bottom"
-          align="stretch"
-          textAlign="start"
-          gap={8}
-          padding={16}
-          opaqueTransparency
-          role="dialog"
-          {...(!named && { "aria-labelledby": triggerId })}
-          {...ownProperties(look, {
-            id: panelId,
-            popover: "manual",
-            tabIndex: -1,
-            ...(modal && { "aria-modal": true }),
-            ...(leaving && { "data-leaving": "" }),
-            onAnimationEnd,
-            onKeyDown: keyDown,
-            className: classNames(styles.panel, base.className),
-          })}
-          // A background color passed tints it, unless it is filled: then it fills in its own color.
-          backgroundColor={floatingBackgroundColor(look)}
-          ref={panel}
+        <FloatingFrame
+          placement={{ horizontal, vertical }}
+          pointer={pointer}
+          leaving={leaving}
+          onAnimationEnd={onAnimationEnd}
         >
-          <ButtonDefault.Provider value={buttonDefault}>
-            {typeof children === "function" ? children({ close }) : children}
-          </ButtonDefault.Provider>
-        </Box>
+          <Box
+            color="index"
+            state="active"
+            direction="top-to-bottom"
+            align="stretch"
+            textAlign="start"
+            gap={8}
+            padding={16}
+            opaqueTransparency
+            role="dialog"
+            {...(!named && { "aria-labelledby": triggerId })}
+            {...ownProperties(look, {
+              id: panelId,
+              tabIndex: -1,
+              ...(modal && { "aria-modal": true }),
+              onKeyDown: keyDown,
+              className: classNames(styles.panel, base.className),
+            })}
+            // A background color passed tints it, unless it is filled: then it fills in its own color.
+            backgroundColor={floatingBackgroundColor(look)}
+            ref={panel}
+          >
+            <ButtonDefault.Provider value={buttonDefault}>
+              {typeof children === "function" ? children({ close }) : children}
+            </ButtonDefault.Provider>
+          </Box>
+        </FloatingFrame>
       )}
     </span>
   );

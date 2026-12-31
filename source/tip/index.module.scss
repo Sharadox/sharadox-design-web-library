@@ -1,52 +1,15 @@
 @use "top-layer";
 
-// Where its bubble sits along each axis, from the tip's horizontal and vertical positions (above, centered, by
-// default): start and end follow the text's direction, left and right are fixed sides. Centered along an axis, it
-// spans that axis's whole row or column, centered on its button: the center one alone is only as wide or tall as
-// the button, which a bubble overflows, and the browser would then take a fallback far from the button.
+// Holds the tip's button and its bubble (placed by its script, above and centered by default).
 :where(.tip) {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
-  --tip-x: span-all;
-  --tip-y: y-start;
-}
-
-:where(.tip[data-vertical="start"], .tip[data-vertical="top"]) {
-  --tip-y: y-start;
-}
-
-:where(.tip[data-vertical="center"]) {
-  --tip-y: span-all;
-}
-
-:where(.tip[data-vertical="end"], .tip[data-vertical="bottom"]) {
-  --tip-y: y-end;
-}
-
-:where(.tip[data-horizontal="start"]) {
-  --tip-x: x-start;
-}
-
-:where(.tip[data-horizontal="center"]) {
-  --tip-x: span-all;
-}
-
-:where(.tip[data-horizontal="end"]) {
-  --tip-x: x-end;
-}
-
-:where(.tip[data-horizontal="left"]) {
-  --tip-x: left;
-}
-
-:where(.tip[data-horizontal="right"]) {
-  --tip-x: right;
 }
 
 // In the top layer by its button, never wider than a short sentence, a little away from it.
 .bubble {
-  @include top-layer.panel(var(--tip-y) var(--tip-x));
+  @include top-layer.panel;
 
   z-index: 30;
   margin: var(--scale-8);

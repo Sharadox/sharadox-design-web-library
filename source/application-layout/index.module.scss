@@ -13,13 +13,23 @@
   align-items: stretch;
 }
 
+// Built as the header is: its line edge to edge, and one box inside it holding its sections, wrapped (at most the
+// wrapper's width, centered) with its own 16 of padding, so the developer tools show the same box for both.
 .footer {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--scale-8);
-  padding: var(--scale-16);
-  // Its line runs edge to edge; its contents are wrapped, 16 inside the wrapper's edges.
-  padding-inline: max(var(--scale-16), (100% - var(--wrapper-width)) / 2 + var(--scale-16));
   border-block-start: var(--line-thickness) var(--line-style) var(--foreground-border-color);
+}
+
+.row {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  inline-size: 100%;
+  max-inline-size: var(--wrapper-width);
+  margin-inline: auto;
+  padding: var(--scale-16);
+  gap: var(--scale-16);
 }

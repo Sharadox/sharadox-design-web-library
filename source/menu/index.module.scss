@@ -2,45 +2,13 @@
 @use "top-layer";
 @use "scrolling-box";
 
-// Where its menu sits along each axis, from its horizontal and vertical positions (below, centered on its button, by
-// default): start and end follow the text's direction, left and right are fixed sides; centered along an
-// axis, it spans that axis, centered on its button.
+// Holds its button and its menu's frame (`FloatingFrame`, which places it by its horizontal and vertical positions).
 :where(.anchor) {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
   // The gap its panel keeps from it: the one the piece around it sets (a header's 16), else 8.
   --floating-panel-gap: var(--floating-gap, var(--scale-8));
-  --menu-x: span-x-end;
-  --menu-y: y-end;
-}
-
-:where(.anchor[data-horizontal="start"]) {
-  --menu-x: x-start;
-}
-
-:where(.anchor[data-horizontal="center"]) {
-  --menu-x: span-all;
-}
-
-:where(.anchor[data-horizontal="end"]) {
-  --menu-x: x-end;
-}
-
-:where(.anchor[data-horizontal="left"]) {
-  --menu-x: left;
-}
-
-:where(.anchor[data-horizontal="right"]) {
-  --menu-x: right;
-}
-
-:where(.anchor[data-vertical="start"], .anchor[data-vertical="top"]) {
-  --menu-y: y-start;
-}
-
-:where(.anchor[data-vertical="center"]) {
-  --menu-y: span-all;
 }
 
 // The button's chevron turns while its menu is open.
@@ -53,33 +21,31 @@
   transform: rotate(180deg);
 }
 
-// In the top layer by its button, 8 away from it (or the gap the piece around it sets, `--floating-gap`) and 16 from
-// the screen's edges, as wide as its longest item.
+// In its frame (`FloatingFrame`: by its button, the gap its piece sets away, 16 from the screen's edges), as wide as
+// its longest item, scrolling itself past 400.
 .panel {
-  @include top-layer.panel(var(--menu-y) var(--menu-x));
-
-  margin-block: var(--floating-panel-gap);
-  margin-inline: var(--scale-16);
-  // What opens inside it keeps 8 again.
-  --floating-gap: initial;
+  box-sizing: border-box;
   inline-size: max-content;
   min-inline-size: 160px;
   max-inline-size: 320px;
   max-block-size: 400px;
+  margin: 0;
   overflow-y: auto;
   list-style: none;
   overscroll-behavior: contain;
-  --presence-translate: 0 calc(-1 * var(--scale-4));
   // Its scrollbars cut by its corners, its line whole over them.
   @include scrolling-box.own-line;
-
-  @include presence.presence;
 }
 
-// A submenu beside its item, toward the end, its top on the item's.
+// A submenu: in the top layer beside its item, toward the end (its script places it, on whole pixels), coming and going
+// with a fade.
 .submenu {
-  position-area: x-end span-y-end;
+  @include top-layer.panel;
+
   margin: 0 var(--scale-4);
+  --presence-translate: 0 calc(-1 * var(--scale-4));
+
+  @include presence.presence;
 }
 
 :where(.entry) {

@@ -1,8 +1,11 @@
 // Its columns side by side, as tall as the tallest (so their lines run its whole height); the content fills the rest.
 // Wrapped: at most the wrapper's width, centered, its columns' and content's own 16 of padding inside it, so they line
-// up with the header's start and end.
+// up with the header's start and end. Each column is its own box: its lines, then its 16 of padding, then what it
+// holds. Its outer edges are its first and last columns' lines (the content's, where no column is beside it), running
+// its whole height so they meet the header's and the footer's lines; between two columns, the side column's own line.
 .body {
   box-sizing: border-box;
+  border-inline: var(--line-thickness) var(--line-style) var(--foreground-border-color);
   display: flex;
   flex: 1 0 auto;
   align-items: stretch;
@@ -22,7 +25,13 @@
   padding-inline: max(0px, (100% - var(--wrapper-width) + 2 * var(--wrapper-padding)) / 2);
 }
 
+// A body inside another's content (an area's page) draws no outer lines: the area's are already there.
+.content > .body {
+  border-inline-width: 0;
+}
+
 .content {
+  --application-body-padding: var(--scale-16);
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
@@ -33,7 +42,25 @@
 
 .content[data-content="main"] {
   gap: var(--scale-8);
-  padding: var(--scale-16);
+  padding: var(--application-body-padding);
+}
+
+// A part marked full bleed (`data-full-bleed`: a framed section with its own padding) cancels the content's padding: it
+// reaches the column's lines, never past them, its own side lines giving way to them (never doubled); first, it starts
+// on the header's line, last, it ends on the footer's.
+.content > [data-full-bleed] {
+  inline-size: auto;
+  max-inline-size: none;
+  border-inline-width: 0;
+  margin-inline: calc(-1 * var(--application-body-padding));
+}
+
+.content > [data-full-bleed]:first-child {
+  margin-block-start: calc(-1 * var(--application-body-padding));
+}
+
+.content > [data-full-bleed]:last-child {
+  margin-block-end: calc(-1 * var(--application-body-padding));
 }
 
 // Scrolled to (On This Page, a link to a section), a heading or anything with an id stops 16 under the header.

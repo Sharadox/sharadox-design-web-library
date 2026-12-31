@@ -1313,9 +1313,8 @@ test("its panel opens in the top layer, by its field, before the focus moves int
 
 test("its panel's style: in the top layer, below its field (above without room), its own width", () => {
   const css = sheet();
-  expect(css).toMatch(
-    /\.panel \{[^}]*position: fixed;[^}]*position-area: y-end span-x-end;[^}]*position-try-fallbacks:/,
-  );
+  expect(css).toMatch(/\.panel \{[^}]*position: fixed;/);
+  expect(css).not.toMatch(/position-area|position-try/);
   expect(css).toMatch(/\.panel \{[^}]*margin-block: var\(--scale-4\);/);
   expect(css).toMatch(/\.panel \{[^}]*inline-size: max-content;/);
   expect(css).not.toMatch(/inset-block-start: calc\(100%/);
@@ -1336,7 +1335,7 @@ test("on a phone its panel is a sheet at the bottom of the screen, scrolling ins
     loadPaths: [join(process.cwd(), "source")],
   }).css;
   expect(sheet).toMatch(
-    /@media \(max-width: 639\.98px\) \{[^@]*\.panel[^{]*\{[^}]*position-area: none;[^}]*inset: auto var\(--scale-8\) var\(--scale-8\) !important;[^}]*max-block-size: calc\(100dvh - 2 \* var\(--scale-8\)\);[^}]*overflow-y: auto;/,
+    /@media \(max-width: 639\.98px\) \{[^@]*\.panel[^{]*\{[^}]*inset: auto var\(--scale-8\) var\(--scale-8\) !important;[^}]*max-block-size: calc\(100dvh - 2 \* var\(--scale-8\)\);[^}]*overflow-y: auto;/,
   );
 });
 

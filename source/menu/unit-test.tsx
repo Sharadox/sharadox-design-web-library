@@ -57,7 +57,9 @@ test("a menu button: it says it opens a menu, closed at first; a press opens the
   expect(menu.getAttribute("aria-labelledby")).toBe(trigger().id);
   expect(trigger().getAttribute("data-state")).toBe("active");
   expect(document.activeElement).toBe(items()[0]);
-  expect(menu.getAttribute("popover")).toBe("manual");
+  // In the top layer in its frame, with its pointer.
+  expect(menu.parentElement!.getAttribute("popover")).toBe("manual");
+  expect(menu.parentElement!.hasAttribute("data-floating-frame")).toBe(true);
   expect(menu.getAttribute("data-state")).toBe("active");
   expect(menu.getAttribute("data-variant")).toBe("outlined");
   expect(menu.getAttribute("data-background-color")).toBe("background");
@@ -364,18 +366,18 @@ test("its parts build on Box: the panel, every item, every group label and separ
   );
 });
 
-test("its menu sits by its button in the top layer, anywhere around it; a submenu beside its item", () => {
+test("its menu sits in its frame by its button, anywhere around it; a submenu beside its item, in the top layer", () => {
   const sheet = compile(join(process.cwd(), "source/menu/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  expect(sheet).toMatch(/\.panel \{[^}]*position-area: var\(--menu-y\) var\(--menu-x\)/);
-  expect(sheet).toMatch(/\.submenu \{[^}]*position-area: x-end span-y-end;\s*margin: 0 var\(--scale-4\);/);
-  // Below and centered on its button by default, 8 away (or the piece around it's gap), 16 from the screen's edges.
-  expect(sheet).toMatch(/margin-block: var\(--floating-panel-gap\);\s*margin-inline: var\(--scale-16\);/);
-  // Its anchor takes the gap the piece around it sets (8 by default); inside its panel, a nested one is 8 again.
+  expect(sheet).toMatch(
+    /\.panel \{[^}]*inline-size: max-content;[^}]*min-inline-size: 160px;[^}]*max-inline-size: 320px;/,
+  );
+  expect(sheet).toMatch(/\.submenu \{[^}]*position: fixed;[^}]*margin: 0 var\(--scale-4\);/);
+  expect(sheet).toMatch(/\.submenu \{[^}]*animation: presence-in/);
+  // Its anchor takes the gap the piece around it sets (8 by default), for its frame.
   expect(sheet).toMatch(/\.anchor\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/);
-  expect(sheet).toMatch(/\.panel \{[^}]*--floating-gap: initial;/);
-  expect(sheet).toMatch(/\.anchor\[data-horizontal=start\]\) \{\s*--menu-x: x-start/);
+  expect(sheet).not.toMatch(/position-area|--menu-x/);
   expect(sheet).toMatch(/\.item\):focus \{[^}]*background: var\(--current-transparent-hover-color\)/);
   expect(sheet).toMatch(/\.open\) \{[^}]*transform: rotate\(180deg\)/);
 });
@@ -411,6 +413,7 @@ test("a pointer aims from the menu at its button, by default, right before it; a
   const pointers = () => document.querySelectorAll("[data-floating-pointer]");
   expect(pointers()).toHaveLength(1);
   expect(pointers()[0]!.nextElementSibling).toBe(screen.getAllByRole("menu")[0]);
+  expect(pointers()[0]!.parentElement!.hasAttribute("data-floating-frame")).toBe(true);
   fireEvent.click(screen.getByRole("menuitem", { name: "Share" }));
   expect(screen.getAllByRole("menu")).toHaveLength(2);
   expect(pointers()).toHaveLength(1);

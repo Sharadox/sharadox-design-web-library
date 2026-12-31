@@ -1,37 +1,23 @@
-@use "presence";
 @use "scrolling-box";
-@use "top-layer";
 
-// Holds the trigger and the panel; where the panel sits comes from its horizontal and vertical positions.
+// Holds the trigger and the panel's frame (`FloatingFrame`, which places it by its horizontal and vertical positions).
 :where(.anchor) {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
   // The gap its panel keeps from it: the one the piece around it sets (a header's 16), else 8.
   --floating-panel-gap: var(--floating-gap, var(--scale-8));
-
-  @include top-layer.placement;
 }
 
-// In the top layer by its trigger, 8 away from it (or the gap the piece around it sets, `--floating-gap`) and 16 from
-// the screen's edges, never wider or taller than the screen (scrolling itself).
+// In its frame, as wide as its content up to 400 (never wider than the screen less 16 on each side), scrolling itself
+// when taller than the frame lets it be.
 .panel {
-  @include top-layer.panel(var(--top-layer-y) var(--top-layer-x));
-
   box-sizing: border-box;
-  margin-block: var(--floating-panel-gap);
-  margin-inline: var(--scale-16);
-  // What opens inside it keeps 8 again.
-  --floating-gap: initial;
   inline-size: max-content;
   max-inline-size: min(400px, calc(100vw - 2 * var(--scale-16)));
-  max-block-size: calc(100dvh - 2 * var(--scale-16));
   overflow-y: auto;
   overscroll-behavior: contain;
   @include scrolling-box.own-line;
-  --presence-translate: 0 calc(-1 * var(--scale-4));
-
-  @include presence.presence;
 }
 
 // Focused itself (nothing inside to focus), it shows no ring: its own line, drawn over its scrollbars, already outlines

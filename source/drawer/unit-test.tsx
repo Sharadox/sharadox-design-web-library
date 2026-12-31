@@ -119,21 +119,23 @@ test("its style: flush with its edge, as long as the screen, its extent across, 
   expect(css).toMatch(/block-size: min\(var\(--drawer-extent\), 100dvh\)/);
 });
 
-test("its backdrop is a dialog's; it slides in from its edge and back out, with no movement under reduced motion", () => {
+test("its backdrop is a dialog's; it fades in and out where it stands, never sliding, its panel fading, none under reduced motion", () => {
   const css = sheet();
   // The modal's own (see the modal's tests).
   expect(css).toMatch(
     /\.dialog\)::backdrop \{[^}]*background: rgb\(var\(--background-background-color-rgb\) ?\/ ?var\(--backdrop-alpha\)\);/,
   );
   const moving = css.slice(css.indexOf("@media (prefers-reduced-motion: no-preference)"));
-  expect(moving).toMatch(/\[open\] \{\s*animation: slide var\(--duration\) var\(--easing\)/);
+  // The panel fades (a see-through drawer would cut its glassed panel off the page behind); the drawer itself only
+  // brings its shadow, so its own animation's end still closes it.
+  expect(moving).toMatch(/\[open\] > \.panel[^{]*\{\s*animation: fade var\(--duration\) var\(--easing\)/);
+  expect(moving).toMatch(/\[open\] \{\s*animation: shade var\(--duration\) var\(--easing\)/);
   expect(moving).toMatch(
-    /\[data-closing\] \{\s*animation: slide-out var\(--duration\) var\(--leaving-easing\) forwards/,
+    /\[data-closing\] \{\s*animation: shade-out var\(--duration\) var\(--leaving-easing\) forwards/,
   );
   expect(moving).toMatch(/::backdrop \{\s*animation: fade-out var\(--duration\) var\(--leaving-easing\) forwards/);
+  expect(css).not.toMatch(/translate|slide|--drawer-from/);
   expect(css.slice(0, css.indexOf("@media"))).not.toMatch(/animation/);
-  // Right to left, start and end slide from the other side.
-  expect(css).toMatch(/:dir\(rtl\)/);
 });
 
 test("the corners against its edge are square: only its open side follows the corner style", () => {

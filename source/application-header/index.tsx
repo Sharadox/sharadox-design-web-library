@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
+import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
 import { useScrollLock } from "@sharadox/sharadox-design-web-library/scroll-lock";
 import type { ApplicationHeaderProperties } from "@sharadox/sharadox-design-web-library/application-header/type";
 import styles from "./index.module.scss";
@@ -77,6 +78,8 @@ export function ApplicationHeader({
   const element = useRef<HTMLElement>(null);
   // The page holds still behind the open menu, its scrollbar's room kept.
   useScrollLock(phone.open);
+  // It fades in and out where it stands: kept, out of reach, while it fades out.
+  const shown = usePresence(phone.open);
   const icon = useIconSwap(phone.open);
   // Its height on the root, measured again as it changes; 0 as the offset while hidden.
   useEffect(() => {
@@ -150,8 +153,14 @@ export function ApplicationHeader({
           )}
         </div>
       </div>
-      {phone.open && (
-        <div id={id} className={styles.menu} data-lenis-prevent="">
+      {shown.present && (
+        <div
+          id={id}
+          className={styles.menu}
+          data-lenis-prevent=""
+          {...(shown.leaving && { "data-leaving": "", inert: true })}
+          onAnimationEnd={shown.onAnimationEnd}
+        >
           {menu}
         </div>
       )}
