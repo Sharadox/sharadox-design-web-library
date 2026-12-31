@@ -56,11 +56,15 @@ test("each column its own box: the outer lines its own, then 16 of padding, then
   const sheet = compiledStyle("application-body");
   // Its outer edges are its first and last columns' lines (the content's where it has no column beside it), running
   // its whole height, so they meet the header's and the footer's lines; between columns, each column's own line.
+  // Drawn over its edges, taking no room, so its columns' contents stay 16 in from its edges, lined up with the
+  // header's row; above what its columns draw.
+  expect(sheet).not.toMatch(/\.body \{[^}]*border-inline/);
+  expect(sheet).toMatch(/\.body \{[^}]*position: relative;/);
   expect(sheet).toMatch(
-    /\.body \{[^}]*border-inline: var\(--line-thickness\) var\(--line-style\) var\(--foreground-border-color\);/,
+    /\.body::after \{[^}]*position: absolute;[^}]*inset: 0;[^}]*border-inline: var\(--line-thickness\) var\(--line-style\) var\(--foreground-border-color\);[^}]*pointer-events: none;[^}]*content: "";/,
   );
   // A body inside another's content (an area's page) draws none: the area's lines and columns are already there.
-  expect(sheet).toMatch(/\.content > \.body \{\s*border-inline-width: 0;/);
+  expect(sheet).toMatch(/\.content > \.body::after \{\s*content: none;/);
   // The content: its line, then 16 of padding (the column's), then what it holds.
   expect(sheet).toMatch(/\.content\[data-content=main\] \{[^}]*padding: var\(--application-body-padding\);/);
   expect(sheet).toMatch(/\.content \{[^}]*--application-body-padding: var\(--scale-16\);/);
