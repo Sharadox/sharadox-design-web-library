@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { Icon } from "@sharadox/icon-web-library/icon";
 import { CommunicationMenu } from "@sharadox/sharadox-design-web-library/communication-menu";
 import type { Communication } from "@sharadox/sharadox-design-web-library/communication-menu/type";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 const WORDS = {
   label: "Communications",
@@ -52,6 +54,7 @@ function draw(communications = COMMUNICATIONS) {
   return actions;
 }
 
+const compiledStyleOf = () => compiledStyle("communication-menu");
 const bell = () => screen.getByRole("button", { name: /^Communications/ });
 const panel = () => screen.getByRole("dialog", { name: "Communications" });
 
@@ -71,7 +74,15 @@ test("nothing unread: no count", () => {
   expect(bell().querySelector("[data-indicator]")?.textContent ?? "").toBe("");
 });
 
-test("its panel lists them, each leading where it refers to, with how long ago, the unread one marked", () => {
+/** Whether an element's first drawing is an icon's. */
+function shows(element: HTMLElement, name: Parameters<typeof Icon>[0]["name"]) {
+  const drawn = render(<Icon name={name} />);
+  const same = element.querySelector("svg")!.innerHTML === drawn.container.querySelector("svg")!.innerHTML;
+  drawn.unmount();
+  return same;
+}
+
+test("its panel lists them, each a full-width transparent button (a link where it refers to something), with how long ago, the unread one marked", () => {
   draw();
   fireEvent.click(bell());
   const items = within(panel()).getAllByRole("listitem");
@@ -79,39 +90,64 @@ test("its panel lists them, each leading where it refers to, with how long ago, 
   expect(items[0]!.hasAttribute("data-unread")).toBe(true);
   const link = within(items[0]!).getByRole("link", { name: /New Layout/ });
   expect(link.getAttribute("href")).toBe("/en");
-  expect(link.getAttribute("data-variant")).toBe("transparent");
+  // The button's box fills the row: its control and, in its suffix, its own buttons.
+  const box = items[0]!.firstElementChild as HTMLElement;
+  expect(box.getAttribute("data-variant")).toBe("transparent");
+  expect(box.contains(link)).toBe(true);
+  expect(box.querySelector(":scope > [data-section='suffix'] [aria-label='Mark as Read']")).not.toBeNull();
+  expect(box.className).toMatch(/communication/);
   expect(within(items[0]!).getByText("Look around.")).toBeTruthy();
   expect(within(items[0]!).getByText("5 minutes ago")).toBeTruthy();
+  // One that refers to nothing is a button of its own.
   expect(within(items[1]!).queryByRole("link")).toBeNull();
-  expect(within(items[1]!).getByText("Privacy")).toBeTruthy();
+  expect(within(items[1]!).getByRole("button", { name: /Privacy/ })).toBeTruthy();
+  expect(compiledStyleOf()).toMatch(/\.communication \{[^}]*inline-size: 100%;/);
 });
 
-test("pressing one marks it read and closes the panel; an already read one stays as it is", () => {
+test("pressing one marks it read (one leading somewhere closes the panel); an already read one stays as it is", () => {
   const actions = draw([
     { id: "a", title: "New Layout", href: "/en" },
     { id: "c", title: "Old", href: "/en/old", read: true },
+    { id: "d", title: "Note" },
   ]);
   fireEvent.click(bell());
   fireEvent.click(within(panel()).getByRole("link", { name: /Old/ }));
   expect(actions.onReadChange).not.toHaveBeenCalled();
   fireEvent.click(bell());
+  fireEvent.click(within(panel()).getByRole("button", { name: /Note/ }));
+  expect(actions.onReadChange).toHaveBeenLastCalledWith("d", true);
+  expect(bell().getAttribute("aria-expanded")).toBe("true");
   fireEvent.click(within(panel()).getByRole("link", { name: /New Layout/ }));
-  expect(actions.onReadChange).toHaveBeenCalledWith("a", true);
+  expect(actions.onReadChange).toHaveBeenLastCalledWith("a", true);
   expect(bell().getAttribute("aria-expanded")).toBe("false");
 });
 
-test("each has its own icon buttons: read or unread, and delete", () => {
+test("each has its own icon buttons in its suffix: read (an open envelope) or unread (a closed one), and delete; none presses the communication", () => {
   const actions = draw();
   fireEvent.click(bell());
   const [unread, read] = within(panel()).getAllByRole("listitem");
-  fireEvent.click(within(unread!).getByRole("button", { name: "Mark as Read" }));
+  const markRead = within(unread!).getByRole("button", { name: "Mark as Read" });
+  expect(shows(markRead, "email-open")).toBe(true);
+  fireEvent.click(markRead);
   expect(actions.onReadChange).toHaveBeenLastCalledWith("a", true);
-  fireEvent.click(within(read!).getByRole("button", { name: "Mark as Unread" }));
+  // The panel stays open: the communication itself wasn't pressed.
+  expect(bell().getAttribute("aria-expanded")).toBe("true");
+  const markUnread = within(read!).getByRole("button", { name: "Mark as Unread" });
+  expect(shows(markUnread, "email")).toBe(true);
+  fireEvent.click(markUnread);
   expect(actions.onReadChange).toHaveBeenLastCalledWith("b", false);
+  expect(actions.onReadChange).toHaveBeenCalledTimes(2);
   const remove = within(read!).getByRole("button", { name: "Delete" });
   expect(remove.hasAttribute("data-square")).toBe(true);
   fireEvent.click(remove);
   expect(actions.onDelete).toHaveBeenCalledWith("b");
+  expect(actions.onReadChange).toHaveBeenCalledTimes(2);
+});
+
+test("its box is every dropdown's: 8 of padding, 8 between its parts", () => {
+  draw();
+  fireEvent.click(bell());
+  expect([panel().getAttribute("data-padding"), panel().getAttribute("data-gap")]).toEqual(["8", "8"]);
 });
 
 test("More: Mark All as Read, Mark All as Unread", () => {

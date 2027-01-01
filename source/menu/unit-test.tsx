@@ -397,8 +397,10 @@ test("its menu sits in its frame by its button, anywhere around it; a submenu be
   );
   expect(sheet).toMatch(/\.submenu \{[^}]*position: fixed;[^}]*margin: 0 var\(--scale-4\);/);
   expect(sheet).toMatch(/\.submenu \{[^}]*animation: presence-in/);
-  // Its anchor takes the gap the piece around it sets (8 by default), for its frame.
-  expect(sheet).toMatch(/\.anchor\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/);
+  // Its frame keeps every dropdown's 16 from its button; its items 8 apart in groups too.
+  expect(sheet).not.toMatch(/--floating-(panel-)?gap/);
+  expect(sheet).toMatch(/\.entry\) \{[^}]*gap: var\(--scale-8\);/);
+  expect(sheet).toMatch(/\.group\) \{[^}]*gap: var\(--scale-8\);/);
   expect(sheet).not.toMatch(/position-area|--menu-x/);
   expect(sheet).toMatch(/\.item\):focus \{[^}]*background: var\(--current-transparent-hover-color\)/);
   expect(sheet).toMatch(/\.open\) \{[^}]*transform: rotate\(180deg\)/);
@@ -443,4 +445,14 @@ test("a pointer aims from the menu at its button, by default, right before it; a
   render(draw({ pointer: false }));
   fireEvent.click(trigger());
   expect(document.querySelector("[data-floating-pointer]")).toBeNull();
+});
+
+test("its box is every dropdown's: 8 of padding, its items 8 apart, and so is a submenu's", () => {
+  render(draw());
+  fireEvent.click(trigger());
+  const menu = screen.getByRole("menu");
+  expect([menu.getAttribute("data-padding"), menu.getAttribute("data-gap")]).toEqual(["8", "8"]);
+  fireEvent.click(screen.getByRole("menuitem", { name: /Share/ }));
+  const submenu = screen.getAllByRole("menu")[1]!;
+  expect([submenu.getAttribute("data-padding"), submenu.getAttribute("data-gap")]).toEqual(["8", "8"]);
 });

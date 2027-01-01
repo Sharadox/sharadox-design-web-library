@@ -1,0 +1,32 @@
+// With actions: the box holds its control (the button or the link) and its own buttons, in its suffix.
+
+// The control fills the content, plain: the box around it wears the look.
+.control {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: inherit;
+  align-items: inherit;
+  align-self: stretch;
+  justify-content: inherit;
+  gap: inherit;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  text-decoration: none;
+  cursor: inherit;
+}
+
+.control:focus-visible {
+  outline: none;
+}
+
+// The keyboard's focus on the control rings the whole box, as on any button.
+.actions:has(> [data-section="content"] > .control:focus-visible) {
+  outline: var(--focus-thickness) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
+}

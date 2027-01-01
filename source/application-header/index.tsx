@@ -3,8 +3,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { useMenu } from "@sharadox/menu-web-library/use-menu";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
-import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
-import { useScrollLock } from "@sharadox/sharadox-design-web-library/scroll-lock";
+import { ScreenPanel } from "@sharadox/sharadox-design-web-library/screen-panel";
 import type { ApplicationHeaderProperties } from "@sharadox/sharadox-design-web-library/application-header/type";
 import styles from "./index.module.scss";
 
@@ -44,16 +43,17 @@ function useIconSwap(open: boolean) {
  * The application's header, sticky at the top of the screen and as wide as it, its line under it, on the floating
  * surface (the page's color, mostly opaque, what is behind blurred): over its main row, an `announcement` when there
  * is one (`AnnouncementBar`), hiding and showing with it; then the owner's logotype at its start, the global
- * navigation after it, and its icon buttons at its end, 16 apart. It hides as the page scrolls down past it and shows
- * again as it scrolls up, each only after 16 pixels of travel that way from the furthest place the page reached the
+ * navigation after it, and its icon buttons at its end, 16 apart. With `hideOnScroll` (a visitor's setting; off by
+ * default) it hides as the page scrolls down past it and shows again as it scrolls up, each only after 16 pixels of travel that way from the furthest place the page reached the
  * other way, so a shaking scrollbar drag never makes it flicker (never while something in it is open: a dropdown, the
- * menu; never at all with `hideOnScroll={false}`, a visitor's setting). Its dropdowns open 16 under their buttons
- * (`--floating-gap`), their box on its line. It tells what sits under it on the root: `--application-header-offset`
+ * menu, or a screen panel). Its dropdowns open 16 under their buttons
+ * (every dropdown's gap), their box on its line. It tells what sits under it on the root: `--application-header-offset`
  * (its height while shown, 0 while hidden, which everything sticky follows) and `--application-header-block-size` (its
  * height). On a phone (under 768 pixels) the navigation leaves it: its end's buttons stay, followed by a menu button
  * (three bars, swapping to a cross as the menu opens: the one going out, then the other coming in) opening `menu`,
- * which fills the screen under the header on the same floating surface, scrolling when long, the page held still
- * behind it with its scrollbar's room kept (`useScrollLock`). It closes on Escape, on a link tapped in it, on a link or
+ * which fills the screen under the header (`ScreenPanel`, the one way everything opens over the screen on a phone): the
+ * header's own surface spreads over the whole screen behind it, one surface with no seam, and shrinks back as it
+ * closes; scrolling when long, the page held still behind it with its scrollbar's room kept. It closes on Escape, on a link tapped in it, on a link or
  * button of the header's own row, and when the screen widens; a button in it (a submenu's, a back button) leaves it
  * open.
  *
@@ -69,7 +69,7 @@ export function ApplicationHeader({
   menu,
   menuLabel,
   closeLabel,
-  hideOnScroll = true,
+  hideOnScroll = false,
   className,
 }: ApplicationHeaderProperties) {
   const id = useId();
@@ -78,10 +78,6 @@ export function ApplicationHeader({
   // Told not to hide on scroll, a hidden header shows at once.
   if (hidden && !hideOnScroll) setHidden(false);
   const element = useRef<HTMLElement>(null);
-  // The page holds still behind the open menu, its scrollbar's room kept.
-  useScrollLock(phone.open);
-  // It fades in and out where it stands: kept, out of reach, while it fades out.
-  const shown = usePresence(phone.open);
   const icon = useIconSwap(phone.open);
   // Its height on the root, measured again as it changes; 0 as the offset while hidden.
   useEffect(() => {
@@ -156,16 +152,10 @@ export function ApplicationHeader({
           )}
         </div>
       </div>
-      {shown.present && (
-        <div
-          id={id}
-          className={styles.menu}
-          data-lenis-prevent=""
-          {...(shown.leaving && { "data-leaving": "", inert: true })}
-          onAnimationEnd={shown.onAnimationEnd}
-        >
+      {menu !== undefined && (
+        <ScreenPanel id={id} open={phone.open} onClose={phone.close} className={styles.menu}>
           {menu}
-        </div>
+        </ScreenPanel>
       )}
     </header>
   );

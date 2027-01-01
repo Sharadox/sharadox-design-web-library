@@ -21,23 +21,36 @@
   align-items: stretch;
   border-block-end: var(--line-thickness) var(--line-style) var(--foreground-border-color);
   transition: translate var(--duration) var(--easing);
-  // Its dropdowns open 16 under their buttons: their box starts on its line.
-  --floating-gap: var(--scale-16);
+  // Its dropdowns open 16 under their buttons (every dropdown's gap): their box starts on its line.
+  // Its own menu (a screen panel) sits on its surface, inside it.
+  --screen-panel-z-index: 1;
 }
 
-// Its surface, drawn under its content: a blur on the header itself would make it hold its fixed menu, which then
-// could not fill the screen.
+// Its surface, drawn under its content (a blur on the header itself would make it hold its fixed menu, which then
+// could not fill the screen), its line included, so nothing shows between it and what opens under it. While a screen
+// panel is open (its menu, a side column's on a phone) it spreads over the whole screen, the panel's content on it,
+// and shrinks back as the panel closes; the header shows meanwhile.
 .header::before {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: 0 0 auto;
+  block-size: calc(100% + var(--line-thickness));
   pointer-events: none;
   content: "";
+  transition: block-size var(--duration) var(--easing);
   @include floating-surface;
+}
+
+:root[data-screen-panel] .header::before {
+  block-size: 100dvh;
 }
 
 .header[data-hidden] {
   translate: 0 -100%;
+}
+
+:root[data-screen-panel] .header[data-hidden] {
+  translate: none;
 }
 
 // Its row, wrapped (at most the wrapper's width, its 16 of padding inside, centered: its line still runs edge to edge),
@@ -87,23 +100,6 @@
   }
 }
 
-// The phone's menu: the whole screen under the header (whose line is above it), over everything on the page, on the
-// floating surface, 16 in, scrolling when long; fading in and out where it stands (its own opacity: its blur stays).
-.menu {
-  position: fixed;
-  z-index: 1;
-  inset: var(--application-header-block-size, 65px) 0 0;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--scale-8);
-  padding: var(--scale-16);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  @include floating-surface;
-  @include presence.presence;
-}
-
 // The menu button's icon goes out shrinking and fading, then the other comes in the same way back.
 .toggle[data-icon-swap="out"] svg {
   animation: icon-swap-out var(--quick-duration) var(--leaving-easing) both;
@@ -128,7 +124,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .header {
+  .header,
+  .header::before {
     transition: none;
   }
 

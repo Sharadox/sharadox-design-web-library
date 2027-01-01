@@ -1,11 +1,10 @@
 @use "scrolling-box";
 
-// The panel's anchor: the bell and its panel's frame (`FloatingFrame`: below it, 8 away), in the page's flow.
+// The panel's anchor: the bell and its panel's frame (`FloatingFrame`: below it, 16 away), in the page's flow.
 :where(.bell) {
   position: relative;
   display: inline-flex;
   vertical-align: middle;
-  --floating-panel-gap: var(--floating-gap, var(--scale-8));
 }
 
 // In its frame, as wide as 360 (never wider than the screen less 16 on each side), scrolling when taller than 480.

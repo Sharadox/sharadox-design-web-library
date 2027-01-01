@@ -14,7 +14,7 @@ export interface ApplicationHeaderProperties {
   /** The menu button's names, closed and open ("Open the Menu", "Close the Menu"). */
   menuLabel?: string;
   closeLabel?: string;
-  /** Whether it hides as the page scrolls down (and shows scrolling up): on by default; a visitor's setting turns it off. */
+  /** Whether it hides as the page scrolls down (and shows scrolling up): off by default; a visitor's setting turns it on. */
   hideOnScroll?: boolean;
   className?: string;
 }

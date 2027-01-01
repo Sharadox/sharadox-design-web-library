@@ -117,7 +117,11 @@ export const DEFAULT_INTERFACE: InterfaceConfiguration = {
     "interactive-font-weight": "500",
     "field-font-weight": "400",
     "line-height": "1.25",
+    // The fonts, as tokens: sans-serif for everything; monospace for code and every mono text; serif and pixel ready for
+    // a brand that wants them. The device's own until a brand names its fonts.
     "font-family": "system-ui, sans-serif",
+    "serif-font-family": "ui-serif, Georgia, serif",
+    "pixel-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     // Code's font, and its tokens' colors from the palette (each color style has its own); on a fill, tokens take
     // the fill's text color instead (see `…/code`).
     "monospace-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",

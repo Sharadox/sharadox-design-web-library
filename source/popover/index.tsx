@@ -23,7 +23,7 @@ import styles from "./index.module.scss";
 /**
  * A panel anchored to any trigger (a button, a link, an avatar…): anything in it, in the browser's top layer, so no
  * ancestor that scrolls or clips can cut it, anywhere around its trigger (`horizontal`, `vertical`; below and centered
- * on it by default, 8 away, or the gap the piece around it sets with `--floating-gap`: a header's 16), flipping to the
+ * on it by default, 16 away, the gap of every dropdown), flipping to the
  * other side when there is no room, moved only as far as needed to stay 16 from the screen's edges, and always on
  * whole device pixels, so its line is as sharp on every side (`FloatingFrame`). Its buttons line their words up at
  * their start, as in every dropdown (`ButtonDefault`; one's own alignment wins). A pointer (`FloatingPointer`: a small
@@ -41,7 +41,8 @@ import styles from "./index.module.scss";
  * panel (a non-modal `dialog`) is named by its trigger unless given a name of its own. Non-modal by default, the focus
  * leaving the trigger and the panel closes it; `modal` keeps the focus inside instead (Tab goes around it).
  *
- * It builds on Box: every base property reaches its panel (outlined, index, active, padded 16, a column 8 apart, on the
+ * It builds on Box: every base property reaches its panel (outlined, index, active, padded 8, a column 8 apart: every
+ * dropdown's box, on the
  * `background` color's see-through tint with opaque transparency, its alphas mirrored (15% becomes 85%;
  * `opaqueTransparency={false}` turns it off), like every floating panel, a filled one in its own fill; an inline one,
  * which would float as bare text, outlined) and wins. It comes and goes like every dropdown, as one with its pointer:
@@ -181,7 +182,7 @@ export function Popover({
             align="stretch"
             textAlign="start"
             gap={8}
-            padding={16}
+            padding={8}
             opaqueTransparency
             role="dialog"
             {...(!named && { "aria-labelledby": triggerId })}

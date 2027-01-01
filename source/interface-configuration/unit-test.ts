@@ -96,6 +96,14 @@ test("the defaults hold the owner's colors, styles, scale and breakpoints", () =
     "inline-element-gap": "var(--scale-4)",
   });
   expect(DEFAULT_INTERFACE.values).not.toHaveProperty("glow-start-angle");
+  // The fonts, as tokens: sans-serif for everything, monospace for code and every mono text, serif and pixel ready for
+  // a brand that wants them (the device's own until a brand names its fonts).
+  expect(DEFAULT_INTERFACE.values).toMatchObject({
+    "font-family": "system-ui, sans-serif",
+    "monospace-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+    "serif-font-family": "ui-serif, Georgia, serif",
+    "pixel-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+  });
   // Code's font and its tokens' colors, each from the palette (so each color style has its own).
   expect(DEFAULT_INTERFACE.values).toMatchObject({
     "monospace-font-family": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",

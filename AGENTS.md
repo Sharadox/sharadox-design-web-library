@@ -44,6 +44,14 @@ Read the [workspace guide](https://github.com/Sharadox/sharadox-tool/blob/index/
 - **Secrets:** never printed, never committed; the tool's `with-credentials` gives a command the credentials it needs. Nothing that costs money without the owner's yes.
 - **Redirects** are always temporary (307/302).
 - A Sharadox brand library: its content, design and logic serve Sharadox's own sites. Generic pieces belong in the generic libraries, imported, never copied.
+- **One way** (owner's rule, 2027-01-01): each thing is done one way. A piece that would be a near copy of another is
+  built on it instead: a base piece, then variants and compositions of existing pieces (`CommunicationMenu` is a
+  `Popover` of `Button`s; `ScreenPanel` is what the header's menu and `SideColumn` both open on a phone). A piece
+  replaced this way is marked `@deprecated`, naming the one to use, and kept only while something already imports it.
+- **New pieces come from design.sharadox.com first** (owner's rule, 2027-01-01): when a piece is needed, take the one
+  already made in `sharadox-design-web-application` (design.sharadox.com, on hold, left untouched), bring it up to the
+  current rules (one way, the floating pieces' 16/8/8, whole pixels, the styles, the naming), and use that, rather
+  than writing a new one.
 - 100% coverage is enforced; every export is documented (JSDoc with an example, README, `llms.txt`, `CHANGELOG.md`).
 - Sites use it by released caret range on `development`; pin a feature's build only for that feature's preview.
 - **License:** Sharadox Verifiable Source License (Licença de Código Verificável Sharadox), version 0.3.0. `LICENSE.md` is the only license file at the root; the texts are in `source/license/`. `package.json` says `"license": "SEE LICENSE IN LICENSE.md"`.

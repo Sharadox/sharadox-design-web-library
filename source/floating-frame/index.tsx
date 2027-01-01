@@ -14,9 +14,8 @@ const CENTERED_BELOW: TopLayerPlacement = { horizontal: "center", vertical: "end
  * its button (the element holding it; `useTopLayer`, so on whole device pixels), holding the panel and its pointer
  * (`FloatingPointer`, a triangle aiming at the button, held to the panel's straight edge), so the two are one thing:
  * they come and go as one, growing out of the pointer's tip and shrinking back into it (none under reduced motion),
- * also flipped above or moved to stay 16 from the screen's edges. It keeps the gap from its button the piece around it
- * sets (`--floating-panel-gap`, else `--floating-gap`, else 8) and is never wider or taller than the screen less 16
- * on each side; the panel fills it and scrolls itself. Render it while present (`usePresence`), passing `leaving` and
+ * also flipped above or moved to stay 16 from the screen's edges. It keeps 16 from its button, every dropdown's gap
+ * whatever holds it, and is never wider or taller than the screen less 16 on each side; the panel fills it and scrolls itself. Render it while present (`usePresence`), passing `leaving` and
  * `onAnimationEnd`.
  *
  * @example

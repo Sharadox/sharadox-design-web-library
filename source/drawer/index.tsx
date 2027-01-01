@@ -19,6 +19,10 @@ import styles from "./index.module.scss";
  * column padded 24, its content starting at the top: `justify="start"`) and wins. Its parts, `header` (the title and the close button) and `closeButton` (transparent by default), take the panel's color
  * (the text on its fill when filled), color style, corner, line, size and glass, then their own.
  *
+ * @deprecated What opens over the screen on a phone is `ScreenPanel` (`…/screen-panel`), the one way (the header's
+ * menu, a side column's): this drawer is kept only for what imports it already (design.sharadox.com's demos, on hold);
+ * nothing new uses it.
+ *
  * @example
  * <Drawer open={filtering} onClose={() => setFiltering(false)} title="Filters" closeLabel="Close" edge="start">…</Drawer>
  * <Drawer open={open} onClose={close} title="Done" closeLabel="Close" justify="center">…</Drawer>

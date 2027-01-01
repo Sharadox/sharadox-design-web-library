@@ -523,7 +523,7 @@ test("opaque transparency, on by default on its panel and its backdrop, turns of
   );
 });
 
-test("open, it sits on whole device pixels (its 1px line as sharp on every side); closed, as its style has it", () => {
+test("open, its size is whole device pixels and its place the browser's own (never moved by a fraction); closed, as its style has it", () => {
   vi.stubGlobal("devicePixelRatio", 1);
   const styles = vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
     const height = Math.max(313.5, parseFloat((element as HTMLElement).style.minBlockSize) || 0);
@@ -542,14 +542,14 @@ test("open, it sits on whole device pixels (its 1px line as sharp on every side)
     </Dialog>,
   );
   const dialog = container.querySelector("dialog")!;
-  expect([dialog.style.minBlockSize, dialog.style.translate]).toEqual(["314px", "0.5px 0px"]);
+  expect([dialog.style.minBlockSize, dialog.style.translate]).toEqual(["314px", ""]);
   rerender(
     <Dialog open={false} onClose={() => {}} title="Delete All" closeLabel="Close">
       <p>Inside</p>
     </Dialog>,
   );
   fireEvent.animationEnd(dialog);
-  expect(dialog.style.translate).toBe("");
+  expect(dialog.style.minBlockSize).toBe("");
   styles.mockRestore();
   vi.unstubAllGlobals();
 });
