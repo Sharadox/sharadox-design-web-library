@@ -229,8 +229,8 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
       state="active"
       direction="top-to-bottom"
       align="stretch"
-      padding={4}
-      gap={4}
+      padding={8}
+      gap={8}
       opaqueTransparency
       {...ownProperties(shared.panel, {
         id,
@@ -268,8 +268,8 @@ function MenuPanel({ entries, open, focus, id, labelledBy, depth, onBack, shared
  * A menu button (the WAI-ARIA menu button pattern): a button that opens a menu of actions, links, separators, labelled
  * groups, checkable items (`menuitemcheckbox`, active and checked while on), disabled items (reached, doing nothing),
  * destructive ones (in the error color) and submenus, each with an optional icon. The menu floats in the browser's top
- * layer, anywhere around its button (`horizontal`, `vertical`; below and centered on it by default, 8 away, or the
- * gap the piece around it sets with `--floating-gap`), flipping where there is no room, 16 from the screen's edges,
+ * layer, anywhere around its button (`horizontal`, `vertical`; below and centered on it by default, 16 away, the gap of
+ * every dropdown), flipping where there is no room, 16 from the screen's edges,
  * in a `FloatingFrame` with a pointer aiming at its button (`pointer={false}` leaves it out); a submenu beside its
  * item, toward the end, without a pointer, its item ending in a chevron toward the end (`chevron-end`, following the
  * reading direction).

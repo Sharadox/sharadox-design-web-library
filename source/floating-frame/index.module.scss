@@ -1,7 +1,6 @@
 @use "top-layer";
 
-// In the top layer by its button, at the gap the piece around it sets (a header's 16, else 8) and 16 from the
-// screen's edges, never wider or taller than the screen less those; a column its panel fills, the panel scrolling
+// In the top layer by its button, 16 from it (every dropdown, whatever holds it) and 16 from the screen's edges, never wider or taller than the screen less those; a column its panel fills, the panel scrolling
 // itself. Nothing of its own shows: its panel draws the look, its pointer the triangle.
 .frame {
   @include top-layer.panel;
@@ -10,7 +9,7 @@
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  margin-block: var(--floating-panel-gap, var(--floating-gap, var(--scale-8)));
+  margin-block: var(--scale-16);
   margin-inline: var(--scale-16);
   padding: 0;
   border: 0;
@@ -36,9 +35,6 @@
 }
 
 .frame > * {
-  // What opens inside it keeps 8 again.
-  --floating-gap: initial;
-  --floating-panel-gap: initial;
   animation: floating-frame-fade-in var(--duration) var(--easing) both;
 }
 

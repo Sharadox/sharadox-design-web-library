@@ -42,23 +42,16 @@
   list-style: none;
 }
 
-// Each: its row leading where it refers to, filling the width, then its icon buttons, at its top.
+// Each: a full-width button holding its words and, in its suffix, its own icon buttons, at its top.
 .item {
   display: flex;
-  align-items: start;
-  gap: var(--scale-8);
+  align-items: stretch;
 }
 
-.link {
-  display: flex;
-  flex: 1 1 auto;
-  min-inline-size: 0;
+.communication {
+  inline-size: 100%;
   block-size: auto;
-  padding-block: var(--scale-8);
-}
-
-div.link {
-  padding-inline: var(--scale-8);
+  align-items: start;
 }
 
 .body {

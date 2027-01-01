@@ -57,6 +57,7 @@ function draw(properties: Partial<Parameters<typeof ApplicationHeader>[0]> = {})
       menu={<nav aria-label="Phone">Phone Menu</nav>}
       menuLabel="Open the Menu"
       closeLabel="Close the Menu"
+      hideOnScroll
       {...properties}
     />,
   );
@@ -152,11 +153,25 @@ test("the phone's menu button opens the menu under it, and closes it; a link tap
   expect(screen.queryByRole("link", { name: "Portfolio" })).toBeNull();
 });
 
-test("its menu fades in and out where it stands, never sliding", () => {
+test("its menu is the one screen panel (fading in and out where it stands), over its own surface spread to the whole screen", () => {
+  draw();
+  fireEvent.click(screen.getByRole("button", { name: "Open the Menu" }));
+  const menu = document.getElementById(
+    screen.getByRole("button", { name: "Close the Menu" }).getAttribute("aria-controls")!,
+  )!;
+  expect(menu.hasAttribute("data-screen-panel")).toBe(true);
+  expect(header().contains(menu)).toBe(true);
+  expect(root.hasAttribute("data-screen-panel")).toBe(true);
   const sheet = compiledStyle("application-header");
-  expect(sheet).toMatch(/\.menu \{[^}]*animation: presence-in var\(--duration\) var\(--easing\) both;/);
-  expect(sheet).toMatch(/\.menu\[data-leaving\] \{\s*animation: presence-out/);
-  expect(sheet).not.toMatch(/\.menu \{[^}]*--presence-(translate|scale)/);
+  // Its surface covers its line too, so nothing shows between it and what opens under it, and spreads over the whole
+  // screen while a screen panel is open (its menu, a side column's), shrinking back as it closes; it shows meanwhile.
+  expect(sheet).toMatch(
+    /\.header::before \{[^}]*inset: 0 0 auto;[^}]*block-size: calc\(100% \+ var\(--line-thickness\)\);[^}]*transition: block-size var\(--duration\) var\(--easing\);/,
+  );
+  expect(sheet).toMatch(/:root\[data-screen-panel\] \.header::before \{\s*block-size: 100dvh;/);
+  expect(sheet).toMatch(/:root\[data-screen-panel\] \.header\[data-hidden\] \{\s*translate: none;/);
+  // Its own menu sits on its surface, inside it.
+  expect(sheet).toMatch(/\.header \{[^}]*--screen-panel-z-index: 1;/);
 });
 
 test("its menu fills the screen under it and holds the page still, its scrollbar's room kept; buttons in it stay", () => {
@@ -178,10 +193,6 @@ test("its menu fills the screen under it and holds the page still, its scrollbar
   expect(root.hasAttribute("data-scroll-locked")).toBe(false);
   fireEvent.animationEnd(screen.getByRole("link", { name: "Privacy" }).parentElement!);
   expect(screen.queryByRole("link", { name: "Privacy" })).toBeNull();
-  const sheet = compiledStyle("application-header");
-  expect(sheet).toMatch(
-    /\.menu \{[^}]*position: fixed;[^}]*inset: var\(--application-header-block-size, 65px\) 0 0;[^}]*overflow-y: auto;/,
-  );
 });
 
 test("its menu button swaps its three bars for a cross as the menu opens, out then in, and back as it closes", () => {
@@ -215,12 +226,13 @@ test("its menu button swaps its three bars for a cross as the menu opens, out th
   expect(sheet).toMatch(/\.toggle\[data-icon-swap=in\] svg \{[^}]*animation:/);
 });
 
-test("it and its menu are on the floating surface: the page's color, mostly opaque, what is behind blurred", () => {
+test("it is on the floating surface (its menu on the same one, spread): the page's color, mostly opaque, what is behind blurred", () => {
   const sheet = compiledStyle("application-header");
-  expect(sheet).toMatch(/\.header::before \{[^}]*position: absolute;[^}]*z-index: -1;[^}]*inset: 0;/);
+  expect(sheet).toMatch(/\.header::before \{[^}]*position: absolute;[^}]*z-index: -1;/);
   expect(sheet).not.toMatch(/\.header \{[^}]*backdrop-filter/);
   // The header's is drawn under it (its blur would make it hold its fixed menu, which then could not fill the screen).
-  for (const part of ["header::before", "menu"])
+  expect(sheet).not.toMatch(/\.menu \{[^}]*background/);
+  for (const part of ["header::before"])
     expect(sheet).toMatch(
       new RegExp(
         `\\.${part} \\{[^}]*background: rgb\\(var\\(--background-background-color-rgb\\) ?/ ?calc\\(100% - var\\(--background-transparent-active-color-rgb-alpha\\)\\)\\);[^}]*backdrop-filter: blur\\(var\\(--glass-blur\\)\\);`,
@@ -232,6 +244,13 @@ test("without a menu, no menu button; without a navigation or an end, none of th
   render(<ApplicationHeader start="Sharadox" />);
   expect(screen.queryByRole("button")).toBeNull();
   expect(offset()).toBe("65px");
+});
+
+test("by default it stays as the page scrolls: hiding is the visitor's choice (owner's default, 2027-01-01)", () => {
+  render(<ApplicationHeader start={<a href="/en">Sharadox</a>} />);
+  scroll(400);
+  scroll(800);
+  expect(header().hasAttribute("data-hidden")).toBe(false);
 });
 
 test("told not to hide on scroll, it always shows; told again, it hides from the next scroll", () => {
@@ -248,10 +267,10 @@ test("told not to hide on scroll, it always shows; told again, it hides from the
   expect(header().hasAttribute("data-hidden")).toBe(false);
 });
 
-test("its style: its sections 16 apart in 16 of padding; its dropdowns 16 under their buttons, on its line", () => {
+test("its style: its sections 16 apart in 16 of padding; its dropdowns take every dropdown's 16, no gap of its own", () => {
   const sheet = compiledStyle("application-header");
   expect(sheet).toMatch(/\.row \{[^}]*gap: var\(--scale-16\);[^}]*padding: var\(--scale-16\);/);
-  expect(sheet).toMatch(/\.header \{[^}]*--floating-gap: var\(--scale-16\);/);
+  expect(sheet).not.toMatch(/--floating-gap/);
 });
 
 test("its row is wrapped: at most the wrapper's width (1280, its 16 of padding inside), centered; its line runs edge to edge", () => {

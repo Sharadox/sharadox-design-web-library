@@ -7,8 +7,6 @@
   position: relative;
   display: inline-flex;
   vertical-align: middle;
-  // The gap its panel keeps from it: the one the piece around it sets (a header's 16), else 8.
-  --floating-panel-gap: var(--floating-gap, var(--scale-8));
 }
 
 // The button's chevron turns while its menu is open.
@@ -21,7 +19,7 @@
   transform: rotate(180deg);
 }
 
-// In its frame (`FloatingFrame`: by its button, the gap its piece sets away, 16 from the screen's edges), as wide as
+// In its frame (`FloatingFrame`: 16 from its button, 16 from the screen's edges), as wide as
 // its longest item, scrolling itself past 400.
 .panel {
   box-sizing: border-box;
@@ -51,13 +49,13 @@
 :where(.entry) {
   display: flex;
   flex-direction: column;
-  gap: var(--scale-4);
+  gap: var(--scale-8);
 }
 
 :where(.group) {
   display: flex;
   flex-direction: column;
-  gap: var(--scale-4);
+  gap: var(--scale-8);
   margin: 0;
   padding: 0;
   list-style: none;

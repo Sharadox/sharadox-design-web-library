@@ -1,17 +1,9 @@
 "use client";
-import {
-  useEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-  type PointerEvent,
-} from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { classNames } from "@sharadox/web-library/class-name";
 import { Button } from "@sharadox/sharadox-design-web-library/button";
-import { Drawer } from "@sharadox/sharadox-design-web-library/drawer";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { ScreenPanel } from "@sharadox/sharadox-design-web-library/screen-panel";
 import { useRememberedValue } from "@sharadox/sharadox-design-web-library/remembered-value";
 import { TruncatedText } from "@sharadox/sharadox-design-web-library/truncated-text";
 import type {
@@ -98,7 +90,7 @@ export function snapWidth(width: number, minimumWidth: number, maximumWidth: num
  * button), its title (cut with an ellipsis, whole in a tip), and its Fold (a chevron toward its outer edge) and Hide
  * (a cross) buttons. Folded, it is a thin strip: its Open button (a chevron back in) and its `folded` content (icons);
  * hidden, a small button with three bars (the phone menu's icon) below the header, at the page's top start (or end, on
- * its side), brings it back.
+ * its side), popping in and out, brings it back.
  *
  * Its border (a separator) drags it: wider or narrower while open, between `minimumWidth` and `maximumWidth`; under
  * its narrowest, it snaps as it moves to the nearest of open (at its narrowest), folded and hidden, and stays there
@@ -109,11 +101,13 @@ export function snapWidth(width: number, minimumWidth: number, maximumWidth: num
  * and a computer, its state (`storageKey`); `defaultStates` says each range's state at first (an On This Page hidden
  * on a tablet), right from the first paint.
  *
- * On a phone (under 768 pixels) it leaves the page: a drawer from its side holds its content (after a row with `leading` and its
- * title, when there is a `leading`), opened by a 32 square button (three bars) fixed below the header at the top start (or end) of the screen, which
- * moves up with the header as it hides and pops in as it comes (once the page runs, already below the header) and out
- * as it goes, or by dragging a finger in from the screen's edge on its side; a link tapped in it closes it, and so does
- * the screen widening.
+ * On a phone (under 768 pixels) it leaves the page: it opens over the whole screen under the header (`ScreenPanel`, the
+ * one way everything opens over the screen on a phone, on the header's own surface spread behind it), never as a card
+ * from its side: a row with `leading`, its title and a cross that closes it, then its content. A 32 square button
+ * (three bars) fixed below the header at the top start (or end) of the screen opens it; it moves up with the header as
+ * it hides and pops in as it comes (once the page runs, already below the header) and out as it goes, as the button
+ * bringing back a hidden column does at every size. A finger dragged in from the screen's edge on its side opens it
+ * too; Escape, a link tapped in it and the screen widening close it.
  *
  * @example
  * // A shop's filters, beside its products: anything can go in it.
@@ -238,6 +232,9 @@ export function SideColumn({
   const openLabel = `${words.open} ${label}`;
   // The phone's button, once the page runs on a phone (the header measured, so it comes in already below it).
   const opener = usePresence(range === "phone");
+  // Hidden on a tablet or a computer, its button pops in and out the same way.
+  const reopen = usePresence(state === "hidden");
+  const panelId = `${useId()}-panel`;
   // Folding points toward its outer edge, opening from folded back in (both following the reading direction).
   const foldIcon = side === "start" ? "chevron-start" : "chevron-end";
   const unfoldIcon = side === "start" ? "chevron-end" : "chevron-start";
@@ -260,7 +257,7 @@ export function SideColumn({
         className={classNames(styles.column, className)}
         style={{ "--side-column-width": `${width.value}px` } as CSSProperties}
       >
-        {state === "hidden" ? (
+        {reopen.present && (
           <div className={styles.hidden}>
             <Button
               square
@@ -271,10 +268,13 @@ export function SideColumn({
               opaqueTransparency
               aria-label={openLabel}
               className={styles.reopen}
+              {...(reopen.leaving && { "data-leaving": "" })}
+              onAnimationEnd={reopen.onAnimationEnd}
               onClick={() => ranged.set("open")}
             />
           </div>
-        ) : (
+        )}
+        {state !== "hidden" && (
           <div className={styles.sticky} data-lenis-prevent="">
             {state === "folded" ? (
               <>
@@ -353,6 +353,7 @@ export function SideColumn({
           aria-label={openLabel}
           aria-haspopup="dialog"
           aria-expanded={drawer}
+          {...(drawer && { "aria-controls": panelId })}
           className={classNames(styles.phone, styles.opener)}
           {...(opener.leaving && { "data-leaving": "" })}
           onAnimationEnd={opener.onAnimationEnd}
@@ -360,23 +361,21 @@ export function SideColumn({
         />
       )}
       {range === "phone" && (
-        <Drawer open={drawer} onClose={() => setDrawer(false)} title={label} closeLabel={words.close} edge={side}>
-          {/* A link tapped in it closes it: the page it leads to shows. */}
-          <div
-            className={styles.drawer}
-            onClickCapture={(event: MouseEvent<HTMLElement>) => {
-              if ((event.target as Element).closest("a[href]")) setDrawer(false);
-            }}
-          >
-            {leading !== undefined && (
-              <div className={styles.bar}>
-                {leading}
-                {titled}
-              </div>
-            )}
-            {children}
+        <ScreenPanel id={panelId} open={drawer} onClose={() => setDrawer(false)} label={label}>
+          <div className={styles.bar}>
+            {leading}
+            {titled}
+            <Button
+              square
+              variant="transparent"
+              size={32}
+              icon="close"
+              aria-label={words.close}
+              onClick={() => setDrawer(false)}
+            />
           </div>
-        </Drawer>
+          {children}
+        </ScreenPanel>
       )}
     </>
   );

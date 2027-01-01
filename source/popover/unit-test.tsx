@@ -245,7 +245,9 @@ test("it builds on Box: every base property reaches its panel and wins over its 
   expect(panel().getAttribute("data-variant")).toBe("outlined");
   expect(panel().getAttribute("data-color")).toBe("index");
   expect(panel().getAttribute("data-state")).toBe("active");
-  expect(panel().getAttribute("data-padding")).toBe("16");
+  // Every dropdown's box: 8 of padding, its items 8 apart.
+  expect(panel().getAttribute("data-padding")).toBe("8");
+  expect(panel().getAttribute("data-gap")).toBe("8");
   expect(panel().getAttribute("data-background-color")).toBe("background");
 });
 
@@ -260,12 +262,12 @@ test("the caller's key handler runs first; one that prevents the default keeps t
   expect(trigger().getAttribute("aria-expanded")).toBe("true");
 });
 
-test("its style: its frame keeps the gap its piece sets; its panel scrolls itself, never wider than 400", () => {
+test("its style: its frame keeps every dropdown's gap; its panel scrolls itself, never wider than 400", () => {
   const css = compile(join(process.cwd(), "source/popover/index.module.scss"), {
     loadPaths: [join(process.cwd(), "source")],
   }).css;
-  // Its anchor takes the gap the piece around it sets (8 by default), for its frame.
-  expect(css).toMatch(/\.anchor\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/);
+  // Its frame keeps every dropdown's 16 from its trigger: nothing here sets another.
+  expect(css).not.toMatch(/--floating-(panel-)?gap/);
   expect(css).toMatch(
     /\.panel \{[^}]*inline-size: max-content;[^}]*max-inline-size: min\(400px, 100vw - 2 \* var\(--scale-16\)\)/,
   );

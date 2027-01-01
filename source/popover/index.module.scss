@@ -5,8 +5,6 @@
   position: relative;
   display: inline-flex;
   vertical-align: middle;
-  // The gap its panel keeps from it: the one the piece around it sets (a header's 16), else 8.
-  --floating-panel-gap: var(--floating-gap, var(--scale-8));
 }
 
 // In its frame, as wide as its content up to 400 (never wider than the screen less 16 on each side), scrolling itself

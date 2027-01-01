@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { NotificationBell, relativeTime, unreadCount } from "@sharadox/sharadox-design-web-library/notification-bell";
+import { NotificationBell, unreadCount } from "@sharadox/sharadox-design-web-library/notification-bell";
 import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
 import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 import type {
@@ -43,17 +43,6 @@ function Bell(properties: Partial<Parameters<typeof NotificationBell>[0]>) {
 
 const bell = () => document.querySelector<HTMLButtonElement>("[data-notification-bell]")!;
 const panel = () => document.querySelector<HTMLElement>("[data-bell-panel]")!;
-
-test("relativeTime: the time since, in the locale's words", () => {
-  expect(relativeTime(NOW - 10_000, NOW, "en")).toBe("10 seconds ago");
-  expect(relativeTime(NOW - 5 * 60_000, NOW, "en")).toBe("5 minutes ago");
-  expect(relativeTime(NOW - 2 * 3_600_000, NOW, "en")).toBe("2 hours ago");
-  expect(relativeTime(NOW - 86_400_000, NOW, "en")).toBe("yesterday");
-  expect(relativeTime(NOW - 14 * 86_400_000, NOW, "en")).toBe("2 weeks ago");
-  expect(relativeTime(NOW - 60 * 86_400_000, NOW, "en")).toBe("2 months ago");
-  expect(relativeTime(NOW - 800 * 86_400_000, NOW, "en")).toBe("2 years ago");
-  expect(relativeTime(NOW, NOW, "pt")).toBe("agora");
-});
 
 test("unreadCount: those not read", () => {
   expect(unreadCount(NOTIFICATIONS)).toBe(2);
@@ -274,10 +263,8 @@ test("its times stay fresh while it is open", () => {
   expect(panel().querySelector("time")!.textContent).toBe("7 minutes ago");
 });
 
-test("its panel sits in its frame below the bell, 8 away (or the gap its piece sets), 360 wide at most", () => {
-  expect(compiledStyle("notification-bell")).toMatch(
-    /\.bell\) \{[^}]*--floating-panel-gap: var\(--floating-gap, var\(--scale-8\)\);/,
-  );
+test("its panel sits in its frame below the bell, every dropdown's 16 away, 360 wide at most", () => {
+  expect(compiledStyle("notification-bell")).not.toMatch(/--floating-(panel-)?gap/);
   expect(compiledStyle("notification-bell")).toMatch(
     /\.panel \{[^}]*inline-size: min\(360px, 100vw - 2 \* var\(--scale-16\)\);/,
   );

@@ -1,0 +1,20 @@
+@use "presence";
+
+// The whole screen under the header (its whole height, line included), over the page and over the header's surface,
+// which spreads behind it (`data-screen-panel` on the root): no surface of its own. 16 in, a column 8 apart, scrolling
+// when long, its words at the reading start; fading in and out where it stands.
+.panel {
+  position: fixed;
+  z-index: var(--screen-panel-z-index, 41);
+  inset: var(--application-header-block-size, 65px) 0 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--scale-8);
+  padding: var(--scale-16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+  @include presence.presence;
+}

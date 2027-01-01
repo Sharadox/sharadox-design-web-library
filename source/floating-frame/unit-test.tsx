@@ -60,16 +60,13 @@ test("without a pointer, only the panel; leaving, marked so, its own animation's
   expect(ended).toHaveBeenCalled();
 });
 
-test("its style: the gap from its button, 16 from the screen's edges, growing out of the pointer's tip as one", () => {
+test("its style: 16 from its button (every dropdown, whatever holds it), 16 from the screen's edges, growing out of the pointer's tip as one", () => {
   const sheet = compiledStyle("floating-frame");
   expect(sheet).toMatch(/\.frame \{[^}]*position: fixed;/);
-  expect(sheet).toMatch(
-    /\.frame \{[^}]*margin-block: var\(--floating-panel-gap, var\(--floating-gap, var\(--scale-8\)\)\);[^}]*margin-inline: var\(--scale-16\);/,
-  );
+  expect(sheet).toMatch(/\.frame \{[^}]*margin-block: var\(--scale-16\);[^}]*margin-inline: var\(--scale-16\);/);
   expect(sheet).toMatch(/max-block-size: calc\(100dvh - 2 \* var\(--scale-16\)\)/);
-  // The gap it takes from around it stays its own; what opens inside its panel keeps 8 again.
-  expect(sheet).not.toMatch(/\.frame \{[^}]*--floating-(panel-)?gap: initial/);
-  expect(sheet).toMatch(/\.frame > \* \{[^}]*--floating-gap: initial;[^}]*--floating-panel-gap: initial;/);
+  // One gap for every dropdown: nothing around it sets another.
+  expect(sheet).not.toMatch(/--floating-(panel-)?gap/);
   // The pointer held to the panel's straight edge, past its corners' curves.
   expect(sheet).toMatch(
     /--floating-pointer-x: clamp\(\s*var\(--corner-radius\) \+ var\(--scale-8\),\s*var\(--top-layer-anchor-x, 50%\),\s*100% - var\(--corner-radius\) - var\(--scale-8\)\s*\);/,

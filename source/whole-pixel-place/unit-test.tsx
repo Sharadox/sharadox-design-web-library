@@ -32,21 +32,20 @@ function centeredStyle(viewport: { width: number; height: number }, own: { width
   });
 }
 
-test("a box its style places (a dialog in the middle) is moved onto whole device pixels, its size grown to them", () => {
+test("a box its style places (a dialog in the middle) keeps its place, its size grown to whole pixels", () => {
   vi.stubGlobal("devicePixelRatio", 1);
   centeredStyle({ width: 1001, height: 800 }, { width: 440, height: 313.5 });
   const { rerender } = render(<Centered active={false} />);
   const box = screen.getByTestId("box");
-  expect(box.style.translate).toBe("");
   rerender(<Centered active />);
-  // 314 tall: its top at 243, whole; 440 wide in 1001: its left at 280.5, moved half a pixel.
   expect([box.style.minInlineSize, box.style.minBlockSize]).toEqual(["440px", "314px"]);
-  expect(box.style.translate).toBe("0.5px 0px");
-  // A screen of density 2: halves are whole, so it stays 313.5 tall (its top at 243.25, a quarter off) and its left
-  // stays.
+  // Never moved by a fraction: browsers draw a box's place on whole pixels themselves (a left of 280.5 drawn at 281),
+  // and a translate added on top isn't, which smeared a centered dialog's line over two pixels (Delete All, 2026-12-31).
+  expect(box.style.translate).toBe("");
+  // A screen of density 2: whole CSS pixels too, so its own clipping (laid on them) never cuts its line.
   vi.stubGlobal("devicePixelRatio", 2);
   fireEvent(window, new Event("resize"));
-  expect([box.style.minBlockSize, box.style.translate]).toEqual(["313.5px", "0px 0.25px"]);
+  expect([box.style.minBlockSize, box.style.translate]).toEqual(["314px", ""]);
   // No longer active, it leaves the box as its style has it.
   rerender(<Centered active={false} />);
   expect([box.style.translate, box.style.minBlockSize]).toEqual(["", ""]);
@@ -58,4 +57,20 @@ test("a box not drawn (no size yet) is left alone", () => {
   );
   render(<Centered active />);
   expect(screen.getByTestId("box").style.translate).toBe("");
+});
+
+test("centered on a half pixel (an odd room left around it), it grows one more pixel so its place is whole", () => {
+  vi.stubGlobal("devicePixelRatio", 2);
+  centeredStyle({ width: 1001, height: 800 }, { width: 440, height: 313 });
+  render(<Centered active />);
+  const box = screen.getByTestId("box");
+  // Where a browser draws it: centered in 1001 by 800.
+  vi.spyOn(box, "getBoundingClientRect").mockImplementation(() => {
+    const width = parseFloat(box.style.minInlineSize) || 440;
+    const height = parseFloat(box.style.minBlockSize) || 313;
+    return { left: (1001 - width) / 2, top: (800 - height) / 2, width, height } as DOMRect;
+  });
+  fireEvent(window, new Event("resize"));
+  // 441 wide in 1001 leaves 280 on each side; 314 tall in 800, 243.
+  expect([box.style.minInlineSize, box.style.minBlockSize]).toEqual(["441px", "314px"]);
 });

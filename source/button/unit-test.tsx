@@ -7,6 +7,7 @@ import { Button } from "@sharadox/sharadox-design-web-library/button";
 import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
 import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
 import { buildsOnBox } from "@sharadox/sharadox-design-web-library/test-fixture/builds-on-box";
+import { compiledStyle } from "@sharadox/sharadox-design-web-library/test-fixture/compiled-style";
 
 test("without href it is a button: outlined, index, 32, left to the pointer (state index)", () => {
   const click = vi.fn();
@@ -255,4 +256,90 @@ test("an icon alone (square, named) shows its name in the browser's own tip; a t
   // With words, the words already say it: no tip.
   render(<Button icon="close">Close</Button>);
   expect(screen.getByRole("button", { name: "Close" }).hasAttribute("title")).toBe(false);
+});
+
+test("buttons of its own at its end (actions): one box holding its control and them, each pressed on its own", () => {
+  const open = vi.fn();
+  const read = vi.fn();
+  const remove = vi.fn();
+  const { container } = render(
+    <Button
+      variant="transparent"
+      onClick={open}
+      actions={
+        <>
+          <Button square icon="check" aria-label="Mark as Read" onClick={read} />
+          <Button square icon="trash" aria-label="Delete" onClick={remove} />
+        </>
+      }
+    >
+      New Sign-In
+    </Button>,
+  );
+  const box = container.firstElementChild as HTMLElement;
+  // The box wears the look and follows the pointer; never a button inside a button.
+  expect(box.tagName).toBe("DIV");
+  expect([box.getAttribute("data-variant"), box.getAttribute("data-state")]).toEqual(["transparent", "index"]);
+  expect(box.querySelector("button button")).toBeNull();
+  const control = screen.getByRole("button", { name: "New Sign-In" });
+  expect(control.closest("[data-section='content']")!.parentElement).toBe(box);
+  const actions = box.querySelector(":scope > [data-section='suffix']")!;
+  expect(actions.contains(screen.getByRole("button", { name: "Mark as Read" }))).toBe(true);
+  // Its actions press only themselves.
+  fireEvent.click(screen.getByRole("button", { name: "Mark as Read" }));
+  fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+  expect([read, remove, open].map((handler) => handler.mock.calls.length)).toEqual([1, 1, 0]);
+  // Its control, or anywhere else on it (its padding, the space around its words), presses its control.
+  fireEvent.click(control);
+  fireEvent.click(box);
+  fireEvent.click(actions);
+  expect(open).toHaveBeenCalledTimes(3);
+});
+
+test("with actions, a link stays a link, and a disabled one presses nothing", () => {
+  const { container, rerender } = render(
+    <Button href="/en/privacy" actions={<Button square icon="trash" aria-label="Delete" />}>
+      Privacy Policy
+    </Button>,
+  );
+  const link = screen.getByRole("link", { name: "Privacy Policy" });
+  expect(link.getAttribute("href")).toBe("/en/privacy");
+  const clicked = vi.fn((event: Event) => event.preventDefault());
+  link.addEventListener("click", clicked);
+  fireEvent.click(container.firstElementChild!);
+  expect(clicked).toHaveBeenCalledOnce();
+  const open = vi.fn();
+  rerender(
+    <Button disabled onClick={open} actions={<Button square icon="trash" aria-label="Delete" />}>
+      Privacy Policy
+    </Button>,
+  );
+  const box = container.firstElementChild as HTMLElement;
+  expect(box.getAttribute("data-state")).toBe("disabled");
+  fireEvent.click(box);
+  fireEvent.click(screen.getByRole("button", { name: "Privacy Policy" }));
+  expect(open).not.toHaveBeenCalled();
+  // A disabled link loses its address; a submit button stays one.
+  rerender(
+    <Button disabled href="/en/privacy" actions={<Button square icon="trash" aria-label="Delete" />}>
+      Privacy Policy
+    </Button>,
+  );
+  expect(screen.getByRole("link", { name: "Privacy Policy" }).hasAttribute("href")).toBe(false);
+  rerender(
+    <Button type="submit" actions={<Button square icon="trash" aria-label="Delete" />}>
+      Send
+    </Button>,
+  );
+  expect(screen.getByRole("button", { name: "Send" }).getAttribute("type")).toBe("submit");
+});
+
+test("with actions, its style: its control fills its content, plain, the box ringed while the control has the keyboard's focus", () => {
+  const sheet = compiledStyle("button");
+  expect(sheet).toMatch(/\.control \{[^}]*flex: 1 1 auto;[^}]*align-self: stretch;/);
+  expect(sheet).toMatch(/\.control \{[^}]*background: none;[^}]*border: 0;[^}]*color: inherit;[^}]*font: inherit;/);
+  expect(sheet).toMatch(/\.control:focus-visible \{[^}]*outline: none;/);
+  expect(sheet).toMatch(
+    /\.actions:has\(> \[data-section=["']?content["']?\] > \.control:focus-visible\) \{[^}]*outline:/,
+  );
 });

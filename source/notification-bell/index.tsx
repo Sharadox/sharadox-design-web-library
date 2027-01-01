@@ -14,6 +14,7 @@ import { colorIcon } from "@sharadox/sharadox-design-web-library/color-icon";
 import { floatingBackgroundColor, floatingVariant } from "@sharadox/sharadox-design-web-library/floating-variant";
 import { FloatingFrame } from "@sharadox/sharadox-design-web-library/floating-frame";
 import { usePresence } from "@sharadox/sharadox-design-web-library/presence";
+import { relativeTime } from "@sharadox/sharadox-design-web-library/relative-time";
 import type { PartProperties } from "@sharadox/sharadox-design-web-library/box/type";
 import type {
   BellNotification,
@@ -22,33 +23,14 @@ import type {
 import type { TopLayerPlacement } from "@sharadox/sharadox-design-web-library/top-layer-position/type";
 import styles from "./index.module.scss";
 
-/** Each unit's length in seconds, from the largest down. */
-const UNITS: ReadonlyArray<[Intl.RelativeTimeFormatUnit, number]> = [
-  ["year", 365 * 86_400],
-  ["month", 30 * 86_400],
-  ["week", 7 * 86_400],
-  ["day", 86_400],
-  ["hour", 3_600],
-  ["minute", 60],
-];
-
 /** How often the times are written again while the panel is open. */
 const REFRESH_MILLISECONDS = 60_000;
 
 /** Below the bell, its start edge on the bell's (the other edge where there is no room). */
 const BELOW: TopLayerPlacement = { horizontal: "aligned", vertical: "end" };
 
-/**
- * How long ago a time was, in the locale's words ("5 minutes ago", "yesterday"), in the largest unit that fits.
- *
- * @example
- * relativeTime(notification.time, Date.now(), "en"); // "5 minutes ago"
- */
-export function relativeTime(time: Date | number, now: number, locale: string): string {
-  const seconds = Math.round((Number(time) - now) / 1000);
-  const [unit, length] = UNITS.find(([, each]) => Math.abs(seconds) >= each) ?? ["second", 1];
-  return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(Math.round(seconds / length), unit);
-}
+/** How long ago a time was: the one `relativeTime` (`…/relative-time`), named here too for those that import it from here. */
+export { relativeTime };
 
 /**
  * How many notifications are unread.
@@ -79,6 +61,10 @@ export function unreadCount(notifications: readonly BellNotification[]): number 
  * `Indicator`'s own defaults and every one of its settings but the count, which is the bell's), `list`, `item` (transparent, in its
  * notification's color), `readButton`, `readAllButton`, `clearButton`, each taking the bell's color (inside a
  * filled panel, the text on its fill), color style, corner, line, size and glass, then its own.
+ *
+ * @deprecated `CommunicationMenu` (`…/communication-menu`) is the one way to show the latest communications: this bell
+ * does the same with fewer actions and is kept only for what imports it already (design.sharadox.com's demos, on
+ * hold); nothing new uses it.
  *
  * @example
  * <NotificationBell label="Notifications" emptyLabel="Nothing new." unreadLabel={(count) => `${count} unread`}

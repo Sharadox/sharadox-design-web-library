@@ -111,7 +111,7 @@ test("any placement, in the text's direction, its own width unless told", () => 
   expect(panel.style.left).toBe("100px");
 });
 
-test("on whole device pixels: its place rounded, its size grown to the next one, so all four lines stay sharp", () => {
+test("on whole pixels: its place rounded, its size grown to the next one, so all four lines stay sharp", () => {
   stubPopover();
   vi.stubGlobal("devicePixelRatio", 1);
   vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
@@ -131,7 +131,8 @@ test("on whole device pixels: its place rounded, its size grown to the next one,
   );
   vi.stubGlobal("devicePixelRatio", 2);
   rerender(<Panel shown placement={{ horizontal: "center", vertical: "end" }} />);
-  expect([panel.style.minInlineSize, panel.style.minBlockSize]).toEqual(["120.5px", "40px"]);
+  // At density 2 too, whole CSS pixels (its own clipping is laid on them).
+  expect([panel.style.minInlineSize, panel.style.minBlockSize]).toEqual(["121px", "40px"]);
   vi.unstubAllGlobals();
 });
 

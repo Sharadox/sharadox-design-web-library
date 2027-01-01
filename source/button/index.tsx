@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useContext, type MouseEvent } from "react";
+import { useContext, type MouseEvent, type ReactNode } from "react";
+import { classNames } from "@sharadox/web-library/class-name";
 import { Box, defined } from "@sharadox/sharadox-design-web-library/box";
 import { ButtonDefault } from "@sharadox/sharadox-design-web-library/button-default";
 import { FormContext } from "@sharadox/sharadox-design-web-library/form-context";
 import type { BoxState } from "@sharadox/sharadox-design-web-library/box/type";
 import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/button/type";
+import styles from "./index.module.scss";
 
 /**
  * The button: a `<button>`, or with `href` a link (next/link's `Link`, or the site's own `link`) that looks the same,
@@ -19,10 +21,16 @@ import type { ButtonProperties } from "@sharadox/sharadox-design-web-library/but
  * clicks), so a server page can use it with serializable properties. In a `Form` that is sending, a submit button is
  * busy and any other disabled.
  *
+ * With `actions` (buttons of its own: mark as read, delete), it is one box holding its control (the button or the link,
+ * filling its content) and them in a suffix after it, never a button inside a button: each action presses only
+ * itself, and a press anywhere else on the box (its padding, around its words) presses its control; the box wears the
+ * look, follows the pointer, and is ringed while its control has the keyboard's focus.
+ *
  * @example
  * <Button type="submit" loading={saving}>Save</Button>
  * <Button href="/en/contact" variant="outlined">Contact</Button>
  * <Button square icon="close" variant="transparent" aria-label="Close" />
+ * <Button variant="transparent" href="/en/sign-in" actions={<Button square icon="trash" aria-label="Delete" onClick={remove} />}>New Sign-In</Button>
  */
 export function Button(properties: ButtonProperties) {
   const {
@@ -34,6 +42,7 @@ export function Button(properties: ButtonProperties) {
     link: Anchor = Link,
     href,
     type,
+    actions,
     ...base
   } = properties;
   // In a sending form, a submit button is busy and any other disabled (a link goes on as it is).
@@ -70,8 +79,58 @@ export function Button(properties: ButtonProperties) {
     state: currentState,
     onClick: click,
   };
+  if (actions !== undefined) return withActions(box, { href, type, disabled, link: Anchor }, actions);
   if (href === undefined) return <Box {...box} as="button" type={type ?? "button"} disabled={disabled} />;
   // A disabled link goes nowhere: no address, still announced as a link that is disabled.
   if (currentState === "disabled") return <Box {...box} as="a" role="link" />;
   return <Box {...box} as={Anchor} href={href} />;
+}
+
+/**
+ * A button with actions: a box (a `div`) in the button's look holding its control (the button or the link, plain,
+ * filling its content) and the actions in its suffix; a press on the box outside both presses the control.
+ */
+function withActions(
+  box: Record<string, unknown> & { children?: ReactNode; onClick: (event: MouseEvent<HTMLElement>) => void },
+  control: Pick<ButtonProperties, "href" | "type" | "disabled" | "link">,
+  actions: ReactNode,
+) {
+  const { children, onClick, className, ...look } = box;
+  const Anchor = control.link!;
+  const own = {
+    className: styles.control,
+    onClick,
+    "data-button-control": "",
+  };
+  const inside =
+    control.href === undefined ? (
+      <button {...own} type={control.type ?? "button"} disabled={control.disabled}>
+        {children}
+      </button>
+    ) : look.state === "disabled" ? (
+      <a {...own} role="link" aria-disabled="true">
+        {children}
+      </a>
+    ) : (
+      <Anchor {...own} href={control.href}>
+        {children}
+      </Anchor>
+    );
+  return (
+    <Box
+      {...look}
+      as="div"
+      className={classNames(styles.actions, className as string | undefined)}
+      suffix={actions}
+      onClick={(event: MouseEvent<HTMLElement>) => {
+        const target = event.target as Element;
+        const pressed = event.currentTarget.querySelector<HTMLElement>("[data-button-control]")!;
+        // Its control, or one of its actions (or anything in them), presses itself.
+        if (pressed.contains(target) || target.closest("[data-section='suffix'] :is(button, a[href])")) return;
+        pressed.click();
+      }}
+    >
+      {inside}
+    </Box>
+  );
 }

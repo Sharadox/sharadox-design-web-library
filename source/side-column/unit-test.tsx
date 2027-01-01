@@ -128,8 +128,16 @@ test("hiding leaves only a button that brings it back: three bars, the phone men
   expect(aside().getAttribute("data-state")).toBe("hidden");
   expect(within(aside()).queryByRole("link")).toBeNull();
   expect(shows(button("Open Portfolio"), "menu")).toBe(true);
-  fireEvent.click(button("Open Portfolio"));
+  const reopen = button("Open Portfolio");
+  fireEvent.click(reopen);
   expect(aside().getAttribute("data-state")).toBe("open");
+  // It pops out as it came in, the same as the phone's button at every size, then goes.
+  expect(reopen.hasAttribute("data-leaving")).toBe(true);
+  fireEvent.animationEnd(reopen);
+  expect(within(aside()).queryByRole("button", { name: "Open Portfolio" })).toBeNull();
+  const sheet = compiledStyle("side-column");
+  for (const part of ["reopen", "opener"])
+    expect(sheet).toMatch(new RegExp(`\\.${part} \\{[^}]*--presence-scale: 0\\.5;[^}]*animation: presence-in`));
 });
 
 test("each range remembers its own state; a remembered state shows once the page runs", () => {
@@ -283,7 +291,7 @@ test("a double-click on its border gives it back its width", () => {
   expect(localStorage.getItem("local-width")).toBeNull();
 });
 
-test("on a phone, its button below the header (not draggable) opens it in a drawer from its side, which a link tapped in it closes", () => {
+test("on a phone, its button below the header (not draggable) opens it over the whole screen (the one screen panel), which a link tapped in it closes", () => {
   width = 320;
   column({
     children: (
@@ -299,19 +307,31 @@ test("on a phone, its button below the header (not draggable) opens it in a draw
   expect(opener.getAttribute("aria-haspopup")).toBe("dialog");
   expect(opener.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(opener);
-  const drawer = screen.getByRole("dialog", { name: "Portfolio" });
-  expect(drawer.closest("[data-edge]")?.getAttribute("data-edge") ?? drawer.getAttribute("data-edge")).toBe("start");
-  fireEvent.click(within(drawer).getByText("Not a Link"));
+  const panel = screen.getByRole("dialog", { name: "Portfolio" });
+  // Never a card from its side: the whole screen under the header, on the header's spread surface.
+  expect(panel.hasAttribute("data-screen-panel")).toBe(true);
+  expect(panel.closest("[data-edge]")).toBeNull();
+  expect(document.documentElement.hasAttribute("data-screen-panel")).toBe(true);
+  expect(opener.getAttribute("aria-controls")).toBe(panel.id);
+  fireEvent.click(within(panel).getByText("Not a Link"));
   expect(screen.queryByRole("dialog", { name: "Portfolio" })).not.toBeNull();
-  fireEvent.click(within(drawer).getByRole("link", { name: "All Projects" }));
+  fireEvent.click(within(panel).getByRole("link", { name: "All Projects" }));
   expect(opener.getAttribute("aria-expanded")).toBe("false");
 }, 10_000);
 
-test("the drawer's close button closes it, and widening the screen does too", () => {
+test("its top row on a phone: the title, then a cross that closes it; Escape and widening the screen close it too", () => {
   width = 320;
   column();
   fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
-  fireEvent.click(within(screen.getByRole("dialog", { name: "Portfolio" })).getByRole("button", { name: "Close" }));
+  const panel = screen.getByRole("dialog", { name: "Portfolio" });
+  const close = within(panel).getByRole("button", { name: "Close" });
+  expect(shows(close, "close")).toBe(true);
+  expect(close.parentElement!.textContent).toBe("Portfolio");
+  expect(close.parentElement!.nextElementSibling!.textContent).toBe("All Projects");
+  fireEvent.click(close);
+  expect(screen.getByRole("button", { name: "Open Portfolio" }).getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
+  fireEvent.keyDown(document, { key: "Escape" });
   expect(screen.getByRole("button", { name: "Open Portfolio" }).getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
   expect(screen.getByRole("button", { name: "Open Portfolio" }).getAttribute("aria-expanded")).toBe("true");
@@ -396,7 +416,7 @@ test("a title that isn't words shows as it is; a cancel with no drag does nothin
   expect(aside().getAttribute("data-state")).toBe("open");
 });
 
-test("what goes before its title (a back button) leads its top row, and on a phone the drawer's content", () => {
+test("what goes before its title (a back button) leads its top row, on a phone too", () => {
   column({ title: "Luis Pires Decor", leading: <button type="button">Back to Portfolio</button> });
   const bar = button("Back to Portfolio").parentElement!;
   expect(bar.firstElementChild).toBe(button("Back to Portfolio"));
@@ -405,14 +425,10 @@ test("what goes before its title (a back button) leads its top row, and on a pho
   width = 320;
   column({ title: "Luis Pires Decor", leading: <button type="button">Back to Portfolio</button> });
   fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
-  const drawer = screen.getByRole("dialog", { name: "Portfolio" });
-  const back = within(drawer).getByRole("button", { name: "Back to Portfolio" });
-  // A row of its own over the content: the back button, then the title.
+  const panel = screen.getByRole("dialog", { name: "Portfolio" });
+  const back = within(panel).getByRole("button", { name: "Back to Portfolio" });
+  // A row of its own over the content: the back button, the title, then the cross.
   expect(back.parentElement!.textContent).toBe("Back to PortfolioLuis Pires Decor");
+  expect(back.parentElement!.lastElementChild!.getAttribute("aria-label")).toBe("Close");
   expect(back.parentElement!.nextElementSibling!.textContent).toBe("All Projects");
-  cleanup();
-  // Without one, the drawer holds the content alone (its title is the drawer's).
-  column({ title: "Luis Pires Decor" });
-  fireEvent.click(screen.getByRole("button", { name: "Open Portfolio" }));
-  expect(within(screen.getByRole("dialog", { name: "Portfolio" })).queryByText("Luis Pires Decor")).toBeNull();
 });

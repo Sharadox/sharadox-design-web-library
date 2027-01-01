@@ -29,4 +29,9 @@ export interface ButtonProperties
   href?: string;
   /** The link component (a site's own, such as one gliding to sections): next/link's `Link` by default. */
   link?: ComponentType<ButtonLinkProperties>;
+  /**
+   * Buttons of its own (mark as read, delete), in a section after its content: each pressed on its own, never pressing
+   * it. The button is then one box holding its control and them, never a button inside a button.
+   */
+  actions?: ReactNode;
 }
