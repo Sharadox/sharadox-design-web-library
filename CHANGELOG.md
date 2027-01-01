@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/sharadox-design-web-library`, newest first.
 
+## 0.4.1
+
+The header's line gives way while its surface spreads over the screen (no seam under a phone's menu or side column panel); a Button with actions pads its control as any button's content, a link's words sitting where a button's do.
+
 ## 0.4.0
 
 Its seventh round: every dropdown opens 16 from its button, its box padded 8 with its items 8 apart (`FloatingFrame`, `Popover`, `Menu`; `--floating-gap` and `--floating-panel-gap` are gone, and so is the header's own gap); floating pieces and dialogs land on whole CSS pixels with no translate (`wholePixel` rounds, `useWholePixelPlace` only grows sizes, one more pixel where centering leaves a half), so their 1px line is as crisp on every side at densities 1 and 2; `Button` takes `actions` (its own controls in its suffix, never pressing it); `CommunicationMenu`'s communications are full-width buttons, Mark as Read an open envelope (`email-open`, icon-web-library 0.12.0) and Delete in each one's suffix, pressing one marking it read; the new `ScreenPanel`, the one way anything opens over a phone's screen: `ApplicationHeader`'s menu and `SideColumn` on a phone (full screen under the header, never a card from the side, a cross in its top row), the header's own surface spreading behind it (covering its line, so no seam) and shrinking back; a hidden `SideColumn`'s button pops in and out like the phone's; `ApplicationHeader`'s `hideOnScroll` is off by default; the fonts are tokens (`font-family`, `monospace-font-family`, `serif-font-family`, `pixel-font-family`); `relativeTime` has its own module (`…/relative-time`); `NotificationBell` and `Drawer` are deprecated (`CommunicationMenu`, `ScreenPanel`).

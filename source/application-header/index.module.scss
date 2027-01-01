@@ -49,6 +49,10 @@
   translate: 0 -100%;
 }
 
+:root[data-screen-panel] .header {
+  border-block-end-color: transparent;
+}
+
 :root[data-screen-panel] .header[data-hidden] {
   translate: none;
 }

@@ -338,6 +338,12 @@ test("with actions, its style: its control fills its content, plain, the box rin
   const sheet = compiledStyle("button");
   expect(sheet).toMatch(/\.control \{[^}]*flex: 1 1 auto;[^}]*align-self: stretch;/);
   expect(sheet).toMatch(/\.control \{[^}]*background: none;[^}]*border: 0;[^}]*color: inherit;[^}]*font: inherit;/);
+  // The content's padding is the control's (a button or a link alike), so its words sit where a button's do and a
+  // press anywhere in the content reaches it.
+  expect(sheet).toMatch(/\.actions > \[data-section=["']?content["']?\] \{[^}]*padding: 0;/);
+  expect(sheet).toMatch(
+    /\.control \{[^}]*padding-block: var\(--control-padding-block-start\) var\(--control-padding-block-end\);[^}]*padding-inline: var\(--control-padding-inline-start\) var\(--control-padding-inline-end\);[^}]*border-radius: var\(--control-radius\);/,
+  );
   expect(sheet).toMatch(/\.control:focus-visible \{[^}]*outline: none;/);
   expect(sheet).toMatch(
     /\.actions:has\(> \[data-section=["']?content["']?\] > \.control:focus-visible\) \{[^}]*outline:/,

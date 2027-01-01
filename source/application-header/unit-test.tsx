@@ -170,6 +170,8 @@ test("its menu is the one screen panel (fading in and out where it stands), over
   );
   expect(sheet).toMatch(/:root\[data-screen-panel\] \.header::before \{\s*block-size: 100dvh;/);
   expect(sheet).toMatch(/:root\[data-screen-panel\] \.header\[data-hidden\] \{\s*translate: none;/);
+  // One surface: its line gives way while the surface spreads (no seam between its row and the panel).
+  expect(sheet).toMatch(/:root\[data-screen-panel\] \.header \{\s*border-block-end-color: transparent;/);
   // Its own menu sits on its surface, inside it.
   expect(sheet).toMatch(/\.header \{[^}]*--screen-panel-z-index: 1;/);
 });
