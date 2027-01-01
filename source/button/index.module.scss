@@ -1,5 +1,11 @@
 // With actions: the box holds its control (the button or the link) and its own buttons, in its suffix.
 
+// The content gives its padding to the control (a link as a button), so its words sit where a button's do and a press
+// anywhere in the content reaches it.
+.actions > [data-section="content"] {
+  padding: 0;
+}
+
 // The control fills the content, plain: the box around it wears the look.
 .control {
   display: flex;
@@ -11,7 +17,9 @@
   gap: inherit;
   min-inline-size: 0;
   margin: 0;
-  padding: 0;
+  padding-block: var(--control-padding-block-start) var(--control-padding-block-end);
+  padding-inline: var(--control-padding-inline-start) var(--control-padding-inline-end);
+  border-radius: var(--control-radius);
   background: none;
   border: 0;
   color: inherit;
