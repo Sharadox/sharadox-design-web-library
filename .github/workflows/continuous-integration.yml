@@ -13,14 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - uses: Sharadox/git-hub-action-library/branch-flow@6d84419e13cc03ed8c1acb74d0f1efea892bac0a
+      - uses: Sharadox/git-hub-action-library/branch-flow@88f2e889a6034f532baa1e5ca6f1861025331cbc
   verify:
     name: Verify
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: Sharadox/git-hub-action-library/verify@6d84419e13cc03ed8c1acb74d0f1efea892bac0a
+      - uses: Sharadox/git-hub-action-library/verify@88f2e889a6034f532baa1e5ca6f1861025331cbc
         with:
           tasks: format:check lint type-check test:unit test:benchmark build
           turborepo-token: ${{ secrets.TURBOREPO_TOKEN }}
