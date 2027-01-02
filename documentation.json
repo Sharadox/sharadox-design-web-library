@@ -646,7 +646,7 @@
           "kind": "component",
           "import": "@sharadox/sharadox-design-web-library/badge",
           "signatures": ["Badge(properties: BaseProperties): Element"],
-          "summary": "A badge: a short label (a status, a count, \"New\") sitting in running text. It builds on Box: every base property\nworks and wins over its defaults (a 16, outlined index `span`).",
+          "summary": "A badge: a short label (a status, a count, \"New\") that sits in running text. It builds on Box: every base property\nworks and wins over its defaults (a 16, outlined index `span`).",
           "examples": ["<Badge color=\"success\" variant=\"outlined\">Online</Badge>"],
           "members": [],
           "deprecated": null
