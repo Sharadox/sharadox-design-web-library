@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/sharadox-design-web-library`, newest first.
 
+## 0.4.2
+
+Documentation from one source: documentation.json, llms.txt and the README are written from the JSDoc and the guide (source/guide/index.md, the README's prose) by library-build-web-library's documentation-generate; lint fails when they are out of date. documentation.json ships in the package; the homepage is the library's section of sharadox.com/documentation.
+
 ## 0.4.1
 
 The header's line gives way while its surface spreads over the screen (no seam under a phone's menu or side column panel); a Button with actions pads its control as any button's content, a link's words sitting where a button's do.
