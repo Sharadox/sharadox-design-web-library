@@ -4,7 +4,7 @@ import type { BadgeProperties } from "@sharadox/sharadox-design-web-library/badg
 import styles from "./index.module.scss";
 
 /**
- * A badge: a short label (a status, a count, "New") sitting in running text. It builds on Box: every base property
+ * A badge: a short label (a status, a count, "New") that sits in running text. It builds on Box: every base property
  * works and wins over its defaults (a 16, outlined index `span`).
  *
  * @example

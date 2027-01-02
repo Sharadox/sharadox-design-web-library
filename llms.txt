@@ -1061,7 +1061,7 @@ Each export in a line: its signature and the first sentence of its JSDoc. Its pr
 
 ### `@sharadox/sharadox-design-web-library/badge`
 
-- `Badge(properties: BaseProperties): Element`: A badge: a short label (a status, a count, "New") sitting in running text.
+- `Badge(properties: BaseProperties): Element`: A badge: a short label (a status, a count, "New") that sits in running text.
 - `type BadgeProperties = BaseProperties`: A badge builds on Box: it takes every base property.
 
 ### `@sharadox/sharadox-design-web-library/bar-chart`
